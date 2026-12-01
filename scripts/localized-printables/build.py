@@ -36,6 +36,11 @@ COPY = {
  },
  'es': {
   'points':'puntos','Puzzle':'FICHA','Solution':'SOLUCIÓN','paper':'Carta (EE. UU.)',
+  'range':'Une los puntos en orden dentro de cada tramo. Levanta el lápiz al terminarlo.',
+  'close':'C: une el último punto con el primero del tramo. O: detente. No unas tramos.',
+  'ranges':'Tramos:',
+  'segmentedPrint':'50 mm | Imprime en vertical a tamaño real (100 %). Usa la solución del mismo formato.',
+  'test':'Impresión física y resolución completa por una persona independiente: NO PROBADAS.',
   'sequence':'Une del 1 al 100 en orden y luego del 100 al 1. Algunos detalles ya están dibujados.',
   'instructions':'Imprime a tamaño real / 100 %. Compara con la solución correspondiente por separado.',
   'print':'Línea de control de 50 mm | Impresión física y resolución humana independiente: NO PROBADAS.',
@@ -60,15 +65,19 @@ def replace_text(text,lang,title,count,kind,paper):
  if text.startswith('Ranges:'): return text.replace('Ranges:',c['ranges'])
  if text.startswith('Connect 1 to 100'): return c['sequence']
  if text.startswith('Print at Actual size'): return c['instructions']
- if text.startswith('50 mm'): return c['print']
+ if text.startswith('50 mm'): return c['segmentedPrint'] if lang=='es' and count==207 else c['print']
  if text.startswith('Physical printing'): return c['test']
  if text.startswith('© 2026'): return c['credit']
  if text.startswith('Commercial use'): return c['license']
  raise ValueError(f'Unmapped nonnumeric text {lang}: {text!r}')
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--audit',type=Path);args=parser.parse_args()
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--audit',type=Path)
+ parser.add_argument('--spanish-owl',action='store_true',help='Write only the Spanish 207-point owl and its manifest fragment.')
+ args=parser.parse_args()
+ sheets={'es':[('tufted-owl-study-207','tufted-owl-study','v2','Búho con penachos',207)]} if args.spanish_owl else SHEETS
  start=time.monotonic();font=fitz.Font(fontfile=str(FONT));manifest=[];audits=[]
- for lang,rows in SHEETS.items():
+ for lang,rows in sheets.items():
   for id,stem,version,title,count in rows:
    source_dir=ROOT/f'public/printables/{id}/{version}';geometry=(source_dir/'geometry.json').read_bytes();g=json.loads(geometry)
    segments=[{k:s[k] for k in ['name','start','end','closed']} for s in g.get('segments',[])]
@@ -104,7 +113,12 @@ def main():
       audits.append({'path':str(target.relative_to(ROOT/'public')),'labelSpansUnchanged':True,'plotPixelsUnchanged':True,'pages':len(final),'paperBox':list(q.rect),'fontMinimumPt':min(sizes),'fonts':q.get_fonts(full=True),'language':lang,'text':text,'sourceSha256':sha(source.read_bytes()),'sha256':sha(target.read_bytes()),'geometrySha256':sha(geometry)})
      resource['exports'].append({'paper':paper,'kind':kind,'pdf':'/'+str(target.relative_to(ROOT/'public')),'preview':'/'+str(target.with_suffix('.png').relative_to(ROOT/'public')),'sha256':sha(target.read_bytes()),'previewSha256':sha(target.with_suffix('.png').read_bytes()),'sourcePdf':'/'+str(source.relative_to(ROOT/'public')),'sourcePdfSha256':sha(source.read_bytes())})
    manifest.append(resource)
- OUT.mkdir(parents=True,exist_ok=True);(OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+ OUT.mkdir(parents=True,exist_ok=True)
+ if args.spanish_owl:
+  fragment=OUT/'es'/'tufted-owl-study-207'/'v1'/'manifest-fragment.json'
+  fragment.write_text(json.dumps(manifest[0],ensure_ascii=False,indent=2)+'\n')
+ else:
+  (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  if args.audit:
   args.audit.parent.mkdir(parents=True,exist_ok=True);args.audit.write_text(json.dumps({'exports':audits,'runtimeSeconds':time.monotonic()-start},ensure_ascii=False,indent=2))
  print(f'{len(manifest)} localized variants, {len(audits)} PDFs and matching final-PDF previews')
