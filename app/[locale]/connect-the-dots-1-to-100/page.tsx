@@ -4,12 +4,20 @@ import { notFound } from "next/navigation";
 import { hundredDotCollection, hundredDotSheets } from "@/lib/hundred-dot-collection";
 import { siteConfig } from "@/lib/metadata";
 import HundredDotChoices from "./HundredDotChoices";
+import ItalianSequencePage, { italianSequenceCopy } from "@/components/ItalianSequencePage";
 
 type Props = { params: Promise<{ locale: string }> };
 const canonical = `${siteConfig.baseUrl}${hundredDotCollection.path}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    if ((await params).locale !== "en") notFound();
+    const locale = (await params).locale;
+    if (locale === "it") {
+        const copy = italianSequenceCopy[100];
+        const url = `${siteConfig.baseUrl}${copy.path}`;
+        const image = `${siteConfig.baseUrl}/localized-printables/it/elephant-100/v1/elephant-100-it-A4-Puzzle.png`;
+        return { title: copy.title, description: copy.description, alternates: { canonical: url, languages: {} }, robots: { index: true, follow: true }, openGraph: { title: copy.title, description: copy.description, url, type: "website", images: [image] }, twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: [image] } };
+    }
+    if (locale !== "en") notFound();
     return {
         title: hundredDotCollection.title,
         description: hundredDotCollection.description,
@@ -21,7 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function HundredDotCollectionPage({ params }: Props) {
-    if ((await params).locale !== "en") notFound();
+    const locale = (await params).locale;
+    if (locale === "it") return <ItalianSequencePage count={100} />;
+    if (locale !== "en") notFound();
     const schema = {
         "@context": "https://schema.org", "@type": "CollectionPage", name: "100-Dot Printables: Puzzles and Answers", url: canonical, inLanguage: "en", description: hundredDotCollection.description,
         mainEntity: { "@type": "ItemList", numberOfItems: hundredDotSheets.length, itemListElement: hundredDotSheets.map((sheet, index) => ({ "@type": "ListItem", position: index + 1, name: `${sheet.title} — 100 dots`, url: `${siteConfig.baseUrl}/printables/${sheet.id}/` })) },

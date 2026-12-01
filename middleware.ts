@@ -28,6 +28,7 @@ export default function middleware(request: NextRequest) {
   const hundredMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?connect-the-dots-1-to-100\/?$/);
   const alphabetMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?alphabet-dot-to-dot\/?$/);
   const skipMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?skip-counting-dot-to-dot\/?$/);
+  const twentyMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?connect-the-dots-1-to-20\/?$/);
   const isEnglishResource = isWaveA || Boolean(hundredMatch) || Boolean(alphabetMatch) || Boolean(skipMatch);
   const response = isEnglishResource && !(match?.[1] || hundredMatch?.[1] || alphabetMatch?.[1] || skipMatch?.[1]) ? handleEnglishSheet(request) : handleI18n(request);
   // This new worksheet exists only in English; do not advertise untranslated URLs.
@@ -36,7 +37,7 @@ export default function middleware(request: NextRequest) {
   }
   // Remove only language alternatives on these explicit English resources.
   // Preserve any unrelated Link values (for example image preloads).
-  if (isEnglishResource) {
+  if (isEnglishResource || twentyMatch) {
     const link = response.headers.get('link');
     if (link) {
       const retained = link.split(/,(?=\s*<)/).filter((value) => !/;\s*hreflang\s*=/i.test(value)).join(',');

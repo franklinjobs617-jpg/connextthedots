@@ -1,0 +1,84 @@
+[
+  {
+    "locale": "it",
+    "id": "rocket-20",
+    "title": "Razzo",
+    "count": 20,
+    "segments": [],
+    "exports": [
+      {
+        "paper": "A4",
+        "kind": "Puzzle",
+        "pdf": "/localized-printables/it/rocket-20/v1/rocket-20-it-A4-Puzzle.pdf",
+        "preview": "/localized-printables/it/rocket-20/v1/rocket-20-it-A4-Puzzle.png",
+        "sha256": "200c90d6cd416d3c6efb63c5b241de3ac107f2273521c92a34c713da0c80bfa1",
+        "previewSha256": "f9194cda3b4d01041e50a226ae7089c330e607200909464da7305338dfd082be"
+      },
+      {
+        "paper": "A4",
+        "kind": "Solution",
+        "pdf": "/localized-printables/it/rocket-20/v1/rocket-20-it-A4-Solution.pdf",
+        "preview": "/localized-printables/it/rocket-20/v1/rocket-20-it-A4-Solution.png",
+        "sha256": "29a45c2528b3965653911a81e65831c28d28c8d80ebbec21701bf0b151d3da13",
+        "previewSha256": "28d07be2ce2bf027c92df24595ce11fb4fb0bda70719dd2477e58e6adf8b0ad3"
+      },
+      {
+        "paper": "Letter",
+        "kind": "Puzzle",
+        "pdf": "/localized-printables/it/rocket-20/v1/rocket-20-it-Letter-Puzzle.pdf",
+        "preview": "/localized-printables/it/rocket-20/v1/rocket-20-it-Letter-Puzzle.png",
+        "sha256": "456ba4014e05bacdede0baff09f183f11b52d713f70641c3ee8479c0487a3516",
+        "previewSha256": "afbf193c3dac71a27d1952c74b053b7bbee0874694cba71493ce5661355963a4"
+      },
+      {
+        "paper": "Letter",
+        "kind": "Solution",
+        "pdf": "/localized-printables/it/rocket-20/v1/rocket-20-it-Letter-Solution.pdf",
+        "preview": "/localized-printables/it/rocket-20/v1/rocket-20-it-Letter-Solution.png",
+        "sha256": "dd6d300c322771ac3b819940954fc92b60da1921c48bbaa081eb3ad91b45d6fb",
+        "previewSha256": "bfcf6e4992bb05bc42d202b1a68e821e47699a9d6c85f925e1a15e09cede72bc"
+      }
+    ]
+  },
+  {
+    "locale": "it",
+    "id": "fish-20",
+    "title": "Pesce",
+    "count": 20,
+    "segments": [],
+    "exports": [
+      {
+        "paper": "A4",
+        "kind": "Puzzle",
+        "pdf": "/localized-printables/it/fish-20/v1/fish-20-it-A4-Puzzle.pdf",
+        "preview": "/localized-printables/it/fish-20/v1/fish-20-it-A4-Puzzle.png",
+        "sha256": "d572485f803a45ae0f1cdf2dd5a38c48bc580647795615f7b57ecbeccd2209e1",
+        "previewSha256": "b2fd983bc6c338c18d2b3faad6fc815132a4d6663ae21e188b6bd6b54e4f0c8a"
+      },
+      {
+        "paper": "A4",
+        "kind": "Solution",
+        "pdf": "/localized-printables/it/fish-20/v1/fish-20-it-A4-Solution.pdf",
+        "preview": "/localized-printables/it/fish-20/v1/fish-20-it-A4-Solution.png",
+        "sha256": "7977b58f9fcfe1eabee905d1433c6a8e409593e5e3a3a5b2687307714c556502",
+        "previewSha256": "26939adca62970a11ff66dad89a87fe221212e1c57d7427218d112b6d5e03b31"
+      },
+      {
+        "paper": "Letter",
+        "kind": "Puzzle",
+        "pdf": "/localized-printables/it/fish-20/v1/fish-20-it-Letter-Puzzle.pdf",
+        "preview": "/localized-printables/it/fish-20/v1/fish-20-it-Letter-Puzzle.png",
+        "sha256": "98198fa8bc46811ba646277864f9562fb7702b6ebc87281d66b12b24966057df",
+        "previewSha256": "08358806d1db526e97808998ec5b90744c9adc2067b9e8e3e18406dc8f47f43a"
+      },
+      {
+        "paper": "Letter",
+        "kind": "Solution",
+        "pdf": "/localized-printables/it/fish-20/v1/fish-20-it-Letter-Solution.pdf",
+        "preview": "/localized-printables/it/fish-20/v1/fish-20-it-Letter-Solution.png",
+        "sha256": "54f6f30ae4a01a209641a6041fdfb252f0779e70e0cae87da2fdd2bd7032f020",
+        "previewSha256": "3ecdf6ef2b9a280a1de872c7d3a6faf2119e8411ea2e708d722bd3a9ad03f48d"
+      }
+    ]
+  }
+]

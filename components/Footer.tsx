@@ -4,7 +4,7 @@ import { Link, usePathname } from "@/i18n/routing";
 import { sheetLanguageTarget } from "@/lib/original-sheets";
 
 import { useLocale, useTranslations } from "next-intl";
-import { collectionCopy, collectionHref, printableCollections } from "@/lib/printable-collections";
+import { collectionCopy, collectionHref, collectionLanguage, printableCollections } from "@/lib/printable-collections";
 import { nameTracingLink } from "@/lib/tool-navigation";
 import { Shapes, Twitter, Linkedin, Facebook, Share2 } from "lucide-react";
 
@@ -78,9 +78,9 @@ export default function Footer() {
                 </Link>
               </li>
               {printableCollections.map(item => <li key={item.id}>
-                <a href={collectionHref(item, locale)} hrefLang={item.englishOnly ? "en" : locale}
+                <a href={collectionHref(item, locale)} hrefLang={collectionLanguage(item, locale)}
                   className="hover:text-white transition">
-                  {collections[item.id]}{item.englishOnly && <span className="ml-1">({collections.english})</span>}
+                  {collections[item.id]}{collectionLanguage(item, locale) === "en" && item.englishOnly && <span className="ml-1">({collections.english})</span>}
                 </a>
               </li>)}
               <li>
