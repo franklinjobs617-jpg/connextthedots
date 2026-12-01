@@ -57,6 +57,7 @@ export default function LocalizedWorksheetCards({ locale }: { locale: string }) 
       <Link prefetch={false} href="/it/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 100: tre schede</Link>
       <Link prefetch={false} href="/it/connect-the-dots-for-adults/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Per adulti: gufo da 207 punti</Link>
     </nav>}
+    {language === "es" && <nav aria-label="Elegir la secuencia" className="mt-5 flex flex-wrap gap-3"><Link prefetch={false} href="/es/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Del 1 al 100: tres fichas con solución</Link></nav>}
     <div className="mt-7 grid items-start gap-6 lg:grid-cols-2">{sheets.filter(sheet => !italianSegmented(sheet)).map(sheet => <WorksheetCard key={sheet.id} sheet={sheet} language={language} />)}</div>
     {language === "it" && <section aria-labelledby="italian-segmented" className="mt-10 border-t border-slate-200 pt-8">
       <h3 id="italian-segmented" className="text-2xl font-bold">Gufo in 10 segmenti — 207 punti</h3>
