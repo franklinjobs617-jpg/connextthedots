@@ -94,6 +94,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.6,
     }));
     return [...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
+        url: `${baseUrl}/es/connect-the-dots-1-to-100/`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+    }, {
         // Two approved English-only originals; no translated HTML pages.
         url: `${baseUrl}/printables/turkey-50/`,
         changeFrequency: 'monthly' as const,

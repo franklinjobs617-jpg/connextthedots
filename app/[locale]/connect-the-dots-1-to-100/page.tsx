@@ -6,11 +6,19 @@ import { siteConfig } from "@/lib/metadata";
 import HundredDotChoices from "./HundredDotChoices";
 import ItalianSequencePage, { italianSequenceCopy } from "@/components/ItalianSequencePage";
 
+import SpanishHundredPage, { spanishHundredCopy } from "@/components/SpanishHundredPage";
+
 type Props = { params: Promise<{ locale: string }> };
 const canonical = `${siteConfig.baseUrl}${hundredDotCollection.path}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const locale = (await params).locale;
+    if (locale === "es") {
+        const copy = spanishHundredCopy;
+        const url = `${siteConfig.baseUrl}${copy.path}`;
+        const image = `${siteConfig.baseUrl}/localized-printables/es/elephant-100/v1/elephant-100-es-A4-Puzzle.png`;
+        return { title: copy.title, description: copy.description, alternates: { canonical: url, languages: {} }, robots: { index: true, follow: true }, openGraph: { title: copy.title, description: copy.description, url, type: "website", images: [image] }, twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: [image] } };
+    }
     if (locale === "it") {
         const copy = italianSequenceCopy[100];
         const url = `${siteConfig.baseUrl}${copy.path}`;
@@ -30,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HundredDotCollectionPage({ params }: Props) {
     const locale = (await params).locale;
+    if (locale === "es") return <SpanishHundredPage />;
     if (locale === "it") return <ItalianSequencePage count={100} />;
     if (locale !== "en") notFound();
     const schema = {

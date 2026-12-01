@@ -33,10 +33,10 @@ export function collectionCopy(locale: string) {
 }
 
 export function collectionHref(item: typeof printableCollections[number], locale: string) {
-  if (item.id === "hundred" && locale === "it") return `/it${item.path}`;
+  if (item.id === "hundred" && (locale === "it" || locale === "es")) return `/${locale}${item.path}`;
   return item.englishOnly || locale === "en" ? item.path : `/${locale}${item.path}`;
 }
 
 export function collectionLanguage(item: typeof printableCollections[number], locale: string) {
-  return item.id === "hundred" && locale === "it" ? "it" : item.englishOnly ? "en" : locale;
+  return item.id === "hundred" && (locale === "it" || locale === "es") ? locale : item.englishOnly ? "en" : locale;
 }
