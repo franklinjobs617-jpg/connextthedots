@@ -88,7 +88,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.6,
     }));
 
-    return [...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, {
+    const italianSequenceUrls: MetadataRoute.Sitemap = [20, 100].map(count => ({
+        url: `${baseUrl}/it/connect-the-dots-1-to-${count}/`,
+        changeFrequency: 'monthly',
+        priority: 0.6,
+    }));
+    return [...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
         // Two approved English-only originals; no translated HTML pages.
         url: `${baseUrl}/printables/turkey-50/`,
         changeFrequency: 'monthly' as const,

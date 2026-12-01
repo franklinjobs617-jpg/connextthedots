@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import worksheets from "@/public/localized-printables/manifest.json";
 import { localizedCopy, localizedLocale } from "@/lib/localized-copy";
 import italianOwlTask from "@/public/localized-printables/it/tufted-owl-study-207/v1/task-contract.json";
@@ -9,18 +10,22 @@ const frenchParts: Record<string, string> = {
   "dome and building": "Dôme et bâtiment", "dome shutter": "Volet du dôme", "left dome ribs": "Nervure gauche du dôme", "right dome ribs": "Nervure droite du dôme", "left window": "Fenêtre gauche", "right window": "Fenêtre droite", "arched door": "Porte cintrée", "telescope tube": "Tube du télescope", "foundation steps": "Marches du soubassement",
 };
 
-function WorksheetCard({ sheet, language }: { sheet: typeof worksheets[number]; language: "fr" | "it" | "es" }) {
-  const [paper, setPaper] = useState("A4");
+type Worksheet = Pick<typeof worksheets[number], "id" | "title" | "count" | "segments"> & {
+  exports: Array<Pick<typeof worksheets[number]["exports"][number], "paper" | "kind" | "pdf" | "preview">>;
+};
+
+export function WorksheetCard({ sheet, language, initialPaper = "A4" }: { sheet: Worksheet; language: "fr" | "it" | "es"; initialPaper?: string }) {
+  const [paper, setPaper] = useState(initialPaper);
   const [kind, setKind] = useState("Puzzle");
   const copy = localizedCopy[language];
   const italianSegmented = language === "it" && sheet.id === "tufted-owl-study-207" && sheet.segments.length > 0;
   const active = sheet.exports.find(item => item.paper === paper && item.kind === kind)!;
   const puzzle = sheet.exports.find(item => item.paper === paper && item.kind === "Puzzle")!;
   const answer = sheet.exports.find(item => item.paper === paper && item.kind === "Solution")!;
-  return <article data-localized-sheet={sheet.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  return <article id={sheet.id} data-localized-sheet={sheet.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
     <h3 className="text-2xl font-bold">{sheet.title}</h3>
     <p className="mt-2 font-semibold">1–{sheet.count} · {sheet.count} {copy.points}{sheet.segments.length > 0 && <> · {sheet.segments.length} {copy.segments} ({sheet.segments.filter(s => s.closed).length} {copy.closed}, {sheet.segments.filter(s => !s.closed).length} {copy.open})</>}</p>
-    <p className="mt-3 text-sm leading-6 text-slate-600">{italianSegmented ? `${italianOwlTask.copy.range} ${italianOwlTask.copy.close}` : copy.rule}</p>
+    <p className="mt-3 text-sm leading-6 text-slate-600">{italianSegmented ? `${italianOwlTask.copy.range} ${italianOwlTask.copy.close}` : language === "it" && sheet.count === 20 ? "Collega i numeri da 1 a 20, poi unisci 20 a 1. I dettagli interni sono già disegnati." : copy.rule}</p>
     <div className="mt-5 grid grid-cols-2 gap-3">
       <label className="text-sm font-semibold">{copy.paper}<select value={paper} onChange={e => setPaper(e.target.value)} data-paper className="mt-1 block w-full rounded-lg border p-2"><option>A4</option><option value="Letter">{language === "es" ? "Carta (EE. UU.)" : language === "fr" ? "Lettre US" : "Letter USA"}</option></select></label>
       <label className="text-sm font-semibold">{copy.preview}<select value={kind} onChange={e => setKind(e.target.value)} data-preview className="mt-1 block w-full rounded-lg border p-2"><option value="Puzzle">{copy.puzzle}</option><option value="Solution">{copy.answer}</option></select></label>
@@ -47,6 +52,11 @@ export default function LocalizedWorksheetCards({ locale }: { locale: string }) 
   return <section lang={language} aria-labelledby="localized-worksheets" data-localized-collection className="mx-auto max-w-6xl px-6 py-10">
     <h2 id="localized-worksheets" className="text-3xl font-bold">{copy.collectionHeading}</h2>
     <p className="mt-4 max-w-4xl leading-7 text-slate-700">{copy.collectionIntro}</p>
+    {language === "it" && <nav aria-label="Scegli la sequenza" className="mt-5 flex flex-wrap gap-3">
+      <Link prefetch={false} href="/it/connect-the-dots-1-to-20/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 20: due schede</Link>
+      <Link prefetch={false} href="/it/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 100: tre schede</Link>
+      <Link prefetch={false} href="/it/connect-the-dots-for-adults/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Per adulti: gufo da 207 punti</Link>
+    </nav>}
     <div className="mt-7 grid items-start gap-6 lg:grid-cols-2">{sheets.filter(sheet => !italianSegmented(sheet)).map(sheet => <WorksheetCard key={sheet.id} sheet={sheet} language={language} />)}</div>
     {language === "it" && <section aria-labelledby="italian-segmented" className="mt-10 border-t border-slate-200 pt-8">
       <h3 id="italian-segmented" className="text-2xl font-bold">Gufo in 10 segmenti — 207 punti</h3>

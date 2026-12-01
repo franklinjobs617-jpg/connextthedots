@@ -141,6 +141,9 @@ export function sheetSource(item: OriginalSheet) {
 
 /** A language switch on a new English sheet leads to the selected home page. */
 export function sheetLanguageTarget(pathname: string, locale: string): string {
+    const normalized = pathname.replace(/\/$/, "");
+    if (normalized === "/connect-the-dots-1-to-20") return locale === "it" ? pathname : "/";
+    if (normalized === "/connect-the-dots-1-to-100" && locale === "it") return pathname;
     const isOriginal = [...originalSheetIds, ...segmentedSheetIds].some((id) => pathname.replace(/\/$/, "") === `/printables/${id}`);
     const isHundredCollection = pathname.replace(/\/$/, "") === "/connect-the-dots-1-to-100";
     const isAlphabetCollection = pathname.replace(/\/$/, "") === "/alphabet-dot-to-dot";
