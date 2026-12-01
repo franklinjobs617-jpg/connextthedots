@@ -1,0 +1,112 @@
+{
+  "locale": "es",
+  "id": "tufted-owl-study-207",
+  "title": "Búho con penachos",
+  "count": 207,
+  "segments": [
+    {
+      "name": "body and ear tufts",
+      "start": 1,
+      "end": 76,
+      "closed": true
+    },
+    {
+      "name": "left facial disc",
+      "start": 77,
+      "end": 108,
+      "closed": true
+    },
+    {
+      "name": "right facial disc",
+      "start": 109,
+      "end": 140,
+      "closed": true
+    },
+    {
+      "name": "left eye",
+      "start": 141,
+      "end": 148,
+      "closed": true
+    },
+    {
+      "name": "right eye",
+      "start": 149,
+      "end": 156,
+      "closed": true
+    },
+    {
+      "name": "beak",
+      "start": 157,
+      "end": 161,
+      "closed": true
+    },
+    {
+      "name": "left flight feathers",
+      "start": 162,
+      "end": 173,
+      "closed": false
+    },
+    {
+      "name": "right flight feathers",
+      "start": 174,
+      "end": 185,
+      "closed": false
+    },
+    {
+      "name": "breast chevrons",
+      "start": 186,
+      "end": 198,
+      "closed": false
+    },
+    {
+      "name": "lower plumage",
+      "start": 199,
+      "end": 207,
+      "closed": false
+    }
+  ],
+  "sourceGeometry": "/printables/tufted-owl-study-207/v2/geometry.json",
+  "sourceGeometrySha256": "e908910f87bf02a9e5c5139d3f214be2c73ace727638eb27fd39a656fd035080",
+  "exports": [
+    {
+      "paper": "A4",
+      "kind": "Puzzle",
+      "pdf": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-A4-Puzzle.pdf",
+      "preview": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-A4-Puzzle.png",
+      "sha256": "3e80f2192520995c7aa2efe702d5d53fbab4ee5c5cee709503bf5532ce5c71e5",
+      "previewSha256": "03ab2ce121084ade3c934b4827d8766bdc58d69587abe9c7a55b9c7c007bad4c",
+      "sourcePdf": "/printables/tufted-owl-study-207/v2/tufted-owl-study-A4-Puzzle.pdf",
+      "sourcePdfSha256": "23afe88012c2a829bb2b599a203128db35637b6d0e3fa47a88f5e9d8ff910765"
+    },
+    {
+      "paper": "A4",
+      "kind": "Solution",
+      "pdf": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-A4-Solution.pdf",
+      "preview": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-A4-Solution.png",
+      "sha256": "38c8bd263498184fa5e41078a93001b730fb6b59b8e7306bbb7ff6b676671528",
+      "previewSha256": "fe84eddc7c58ead58d78d2cb5b11ac4996688edc7dc0efab84d289277d21f866",
+      "sourcePdf": "/printables/tufted-owl-study-207/v2/tufted-owl-study-A4-Solution.pdf",
+      "sourcePdfSha256": "ca2a820267be261c5b8a3911e31baa9d82475234fd6aaedb4db646a30ee2c4fa"
+    },
+    {
+      "paper": "Letter",
+      "kind": "Puzzle",
+      "pdf": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-Letter-Puzzle.pdf",
+      "preview": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-Letter-Puzzle.png",
+      "sha256": "b02b675433a86e5aa6356a83cf96adc7171d1b5bd4a12d149f91029859c6554b",
+      "previewSha256": "4a5f30900ee4c5369c07b30b3005a074efc5ccb512b2a7d91d66537163e014e0",
+      "sourcePdf": "/printables/tufted-owl-study-207/v2/tufted-owl-study-Letter-Puzzle.pdf",
+      "sourcePdfSha256": "25aa7ce3330a73a028dbe4bf7c235f621a41c2cdcea4f7067209ee8ae52465c4"
+    },
+    {
+      "paper": "Letter",
+      "kind": "Solution",
+      "pdf": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-Letter-Solution.pdf",
+      "preview": "/localized-printables/es/tufted-owl-study-207/v1/tufted-owl-study-207-es-Letter-Solution.png",
+      "sha256": "b1412cd5365db082e02a898902d4e5289373d3f266fd7298b5412d0669080725",
+      "previewSha256": "a9d2e6cd07101347c4b7dde2bba1f300b8d07c7ed238d74eacb24aa91f15df5c",
+      "sourcePdf": "/printables/tufted-owl-study-207/v2/tufted-owl-study-Letter-Solution.pdf",
+      "sourcePdfSha256": "63c4d4c1b74dff082b28e29ed41926171003ccb7e6996eaa048c97d880af7578"
+    }
+  ]
+}

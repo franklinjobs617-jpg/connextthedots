@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import ConnectDotsAdultsClient from "./ConnectDotsAdultsClient";
 import ItalianAdultWorksheets from "@/components/ItalianAdultWorksheets";
+import SpanishAdultWorksheets from "@/components/SpanishAdultWorksheets";
 import { getAllPrintables } from "@/lib/printables-data";
 import { getAlternates, getUrl } from "@/lib/metadata";
 
@@ -44,5 +45,6 @@ export default async function Page({ params }: Props) {
         (item) => item.difficulty === "Hard" || item.difficulty === "Extreme"
     );
     if (locale === "it") return <ItalianAdultWorksheets featuredItems={featuredItems} />;
+    if (locale === "es") return <SpanishAdultWorksheets featuredItems={featuredItems} />;
     return <ConnectDotsAdultsClient locale={locale} featuredItems={featuredItems} />;
 }
