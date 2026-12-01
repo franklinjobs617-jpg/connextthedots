@@ -14,13 +14,12 @@ type Worksheet = Pick<typeof worksheets[number], "id" | "title" | "count" | "seg
   exports: Array<Pick<typeof worksheets[number]["exports"][number], "paper" | "kind" | "pdf" | "preview">>;
 };
 
-export function WorksheetCard({ sheet, language, initialPaper = "A4", instructions, segmentLabels, prioritizePreview = false }: {
+export function WorksheetCard({ sheet, language, initialPaper = "A4", instructions, segmentLabels }: {
   sheet: Worksheet;
   language: "fr" | "it" | "es";
   initialPaper?: string;
   instructions?: string;
   segmentLabels?: Readonly<Record<string, string>>;
-  prioritizePreview?: boolean;
 }) {
   const [paper, setPaper] = useState(initialPaper);
   const [kind, setKind] = useState("Puzzle");
@@ -40,7 +39,7 @@ export function WorksheetCard({ sheet, language, initialPaper = "A4", instructio
     <a href={active.preview} className="mt-4 block rounded-lg bg-slate-50 p-2">
       {/* Existing PDF page, rasterized after its translated instructions are final. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={active.preview} alt={`${sheet.title} · ${paper} · ${kind === "Puzzle" ? copy.puzzle : copy.answer}`} width={paper === "A4" ? 893 : 918} height={paper === "A4" ? 1263 : 1188} loading={prioritizePreview ? "eager" : "lazy"} fetchPriority={prioritizePreview ? "high" : undefined} className="h-[28rem] w-full object-contain" />
+      <img src={active.preview} alt={`${sheet.title} · ${paper} · ${kind === "Puzzle" ? copy.puzzle : copy.answer}`} width={paper === "A4" ? 893 : 918} height={paper === "A4" ? 1263 : 1188} loading="lazy" className="h-[28rem] w-full object-contain" />
     </a>
     <div className="mt-5 flex flex-wrap gap-3">
       <a data-download="Puzzle" href={puzzle.pdf} hrefLang={language} download className="rounded-lg bg-brand-blue px-4 py-3 font-semibold text-white">{copy.download} {copy.puzzle} PDF</a>

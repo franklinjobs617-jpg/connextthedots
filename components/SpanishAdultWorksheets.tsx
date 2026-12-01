@@ -74,7 +74,6 @@ export default function SpanishAdultWorksheets({ featuredItems }: { featuredItem
           <WorksheetCard
             sheet={owl}
             language="es"
-            prioritizePreview
             segmentLabels={owlParts}
             instructions="Elige A4 o Carta. Cambia entre ficha y solución para comparar ambas vistas. Toca la imagen para verla a tamaño completo."
           />
