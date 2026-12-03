@@ -10,11 +10,16 @@ export default function SleighFlight({ lang }: { lang: AdventLocale }) {
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    const checkMonth = () => setDecember(new Date().getMonth() === 11);
-    checkMonth();
-    window.addEventListener("focus", checkMonth);
-    try { setPaused(sessionStorage.getItem("advent-motion-paused") === "1"); } catch {}
-    return () => window.removeEventListener("focus", checkMonth);
+    function readPreferences() {
+      setDecember(new Date().getMonth() === 11);
+      try { setPaused(sessionStorage.getItem("advent-motion-paused") === "1"); } catch {}
+    }
+    const frame = window.requestAnimationFrame(readPreferences);
+    window.addEventListener("focus", readPreferences);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("focus", readPreferences);
+    };
   }, []);
   useEffect(() => {
     if (!december || !sky.current) return;
