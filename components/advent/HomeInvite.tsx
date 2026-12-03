@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
 import { calendarUrl, type AdventLocale } from "@/lib/advent/calendar";
+import SleighFlight from "./SleighFlight";
 import "./winter.css";
 
 export function offerAdvent(format: string) {
@@ -22,12 +23,12 @@ export function HomeBanner({ lang }: { lang: AdventLocale }) {
     if (banner.current) observer.observe(banner.current);
     return () => observer.disconnect();
   }, [lang]);
-  return <a className="winter-home" ref={banner} href={calendarUrl(lang) + "?from=home"} onClick={() => sendGAEvent("event", "advent_invite_click", { language: lang, placement: "home" })}>
+  return <div className="winter-home-frame"><a className="winter-home" ref={banner} href={calendarUrl(lang) + "?from=home"} onClick={() => sendGAEvent("event", "advent_invite_click", { language: lang, placement: "home" })}>
       <span className="winter-home-copy"><small>{es ? "1–24 DE DICIEMBRE" : "DECEMBER 1–24"}</small>
         <strong>{es ? "El árbol de Adviento" : "The Advent Tree"}</strong>
         <span>{es ? "Une los puntos y descubre un adorno cada día." : "Connect the dots to unwrap a new ornament each day."}</span>
         <b>{es ? "Abrir el reto del día" : "Open the daily puzzle"} <span aria-hidden="true">→</span></b></span>
-    </a>;
+    </a><SleighFlight lang={lang}/></div>;
 }
 export default function HomeInvite({ lang }: { lang: AdventLocale }) {
   const es = lang === "es";
