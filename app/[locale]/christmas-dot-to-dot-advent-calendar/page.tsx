@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import SleighFlight from "@/components/advent/SleighFlight";
 import CalendarExtras from "@/components/advent/CalendarExtras";
 import "@/components/advent/winter.css";
 import Calendar from "@/components/advent/Calendar";
@@ -37,7 +38,7 @@ export default async function Page({params}:Props){
   const faq={"@context":"https://schema.org","@type":"FAQPage",mainEntity:c.questions.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))};
   return <main className="advent-page"><div className="advent-wrap">
     <div className="advent-top"><a href={lang==="es"?"/es/christmas-printables/":"/christmas-printables/"}>‹ {c.collection}</a><a href={calendarUrl(lang==="es"?"en":"es")} hrefLang={lang==="es"?"en":"es"}>{lang==="es"?"English":"Español"}</a></div>
-    <header className="advent-intro winter-scene"><div><small className="winter-date">{lang==="es"?"1–24 DE DICIEMBRE":"DECEMBER 1–24"}</small><h1>{c.title}</h1><p>{c.intro}</p><nav><a className="winter-primary" href="#play">{lang==="es"?"Abrir el reto del día":"Open the daily puzzle"} →</a><a href="#print">{c.jump}</a></nav></div></header>
+    <header className="advent-intro winter-scene"><div><small className="winter-date">{lang==="es"?"1–24 DE DICIEMBRE":"DECEMBER 1–24"}</small><h1>{c.title}</h1><p>{c.intro}</p><nav><a className="winter-primary" href="#play">{lang==="es"?"Abrir el reto del día":"Open the daily puzzle"} →</a><a href="#print">{c.jump}</a></nav></div><SleighFlight lang={lang}/></header>
     <nav className="winter-index" aria-label={lang==="es"?"En esta página":"On this page"}>
       <a href="#doors">{lang==="es"?"Las 24 puertas":"The 24 doors"}</a><a href="#pairs">{lang==="es"?"Juego de parejas":"Ornament pairs"}</a><a href="#print">{lang==="es"?"Árbol para imprimir":"Printable tree"}</a></nav>
     <Calendar lang={lang}/>

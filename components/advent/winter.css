@@ -7,3 +7,37 @@
 @media(max-width:720px){.winter-home{border-radius:0}.winter-home-copy{display:block;padding:10px 14px 11px;background:linear-gradient(90deg,#092e39 2%,#092e39ed 47%,transparent 84%)}.winter-home-copy>span{display:none}.winter-home small,.winter-home strong{display:block}.winter-home b{font-size:.82rem;padding:6px 11px;min-height:34px}.winter-home{background-position:72% center}.winter-home strong{font-size:1.8rem}}
 .winter-collection{overflow:hidden;border-radius:20px;background:#fffbef;color:#1b4038;border:1px solid #cbbf9f}.winter-collection-top{color:#fff7df}.winter-collection-top>div{padding:clamp(19px,3vw,35px);background:linear-gradient(90deg,#082d38f5,#082d38ad 45%,transparent 82%)}.winter-collection h2{font:700 clamp(1.65rem,3.4vw,2.8rem)/1.12 Georgia,serif;max-width:20ch}.winter-collection-top p{max-width:40ch;margin:7px 0 13px}.winter-paper-shelf{display:grid;grid-template-columns:minmax(85px,132px) 1fr;gap:clamp(14px,3vw,32px);align-items:center;padding:clamp(15px,3vw,28px)}.winter-paper-shelf figure{background:#fff;border:1px solid #d7d1bd;box-shadow:3px 4px 0 #dfd9c5;transform:rotate(-2deg)}.winter-paper-shelf h3{font:700 1.35rem Georgia,serif}.winter-paper-shelf p{margin:7px 0;line-height:1.5}.winter-pack-links{display:flex;gap:20px;flex-wrap:wrap;margin:9px 0}.winter-pack-links a{display:block;text-decoration:underline;margin:4px 0;color:#24564f;font-size:.9rem}.winter-pack-links a:first-child{font-weight:800}
 @media(max-width:550px){.winter-collection-top{background-position:68% center}.winter-collection-top>div{background:linear-gradient(90deg,#082d38f5,#082d38c4 50%,transparent)}.winter-collection-top h2,.winter-collection-top p{max-width:73%}.winter-paper-shelf{grid-template-columns:74px 1fr;align-items:start}.winter-pack-links{gap:4px 12px}}
+
+.winter-home-frame,.advent-intro.winter-scene {position:relative;isolation:isolate}
+.winter-home-frame {max-width:1336px;margin:auto}
+.sleigh-sky {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.sleigh-snow {position:absolute;inset:-60px -20px 0;opacity:.76;
+  background-image:radial-gradient(circle at 9px 8px,#fff 1.4px,transparent 2px),radial-gradient(circle at 50px 33px,#fff9 1px,transparent 1.8px),radial-gradient(circle at 87px 47px,#ffe8be 1.1px,transparent 2px);
+  background-size:119px 60px,173px 60px,209px 60px;animation:advent-snowfall 4s linear infinite}
+.sleigh-lane {position:absolute;right:2.8%;top:6%;width:34%;height:84%;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at center,#0c243873 0%,transparent 72%)}
+.sleigh-team {width:min(65%,240px);aspect-ratio:3;background:url('/advent-printables/santas-flight.webp') center/contain no-repeat;
+  filter:drop-shadow(0 2px 2px #183026);animation:advent-flight 7s linear infinite}
+.sleigh-control {position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #fff8;border-radius:50%;background:#062c37e8;color:white;cursor:pointer}
+.sleigh-control:focus-visible {outline:3px solid #ffdc8b}
+.sleigh-sky[data-running="false"] * {animation-play-state:paused}
+@keyframes advent-snowfall {from{transform:translate(-9px,0)}to{transform:translate(3px,60px)}}
+@keyframes advent-flight {
+  0%{transform:translate(-20%,5%) rotate(-2deg)}
+  35%{transform:translate(0,-8%) rotate(-2deg)}
+  65%{transform:translate(13%,1%) rotate(1deg)}
+  84%{opacity:1;transform:translate(21%,-8%) rotate(-1deg)}
+  91%{opacity:0;transform:translate(33%,-12%)}
+  92%{opacity:0;transform:translate(-32%,10%)}
+  100%{opacity:1;transform:translate(-20%,5%) rotate(-2deg)}
+}
+@media (min-width:721px) and (max-width:1000px){.winter-home-frame .sleigh-lane{width:25%}}
+@media (max-width:720px){
+  .winter-home-frame:has(.sleigh-sky) .winter-home-copy {max-width:100%;padding-right:42%}
+  .sleigh-lane {width:41%;right:1%;top:5%;height:68%}
+  .sleigh-team {width:76%}
+  .advent-intro .sleigh-lane {width:33%;right:1%;top:3%;height:53%}
+  .advent-intro:has(.sleigh-sky) h1 {max-width:65%}
+}
+@media (prefers-reduced-motion:reduce){.sleigh-team,.sleigh-snow{animation:none}.sleigh-control{display:none}}
+@media print {.sleigh-sky,.sleigh-control{display:none}}

@@ -21,7 +21,8 @@ function load(key: string) {
 function sharedDay() {
   const hash = new URLSearchParams(window.location.hash.slice(1));
   const via = hash.get("via");
-  return { day: Number(hash.get("day")), invitation: via === "share" || via === "tag" ? via : "" };
+  const wave = hash.get("wave");
+  return { day: Number(hash.get("day")), wave: via === "share" ? (wave === "2" ? 2 : wave === "3" ? 3 : 1) : 0, invitation: via === "share" || via === "tag" ? via : "" };
 }
 
 export default function Calendar({lang}: {lang: AdventLocale}) {
@@ -40,6 +41,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   const [storageOK,setStorageOK]=useState(true);
   const storeKey=useRef("");
   const source=useRef("direct");
+  const wave=useRef(0);
   const started=useRef(new Set<number>());
   const volatile=useRef<Saved>({});
   useEffect(()=>{
@@ -47,10 +49,12 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       const { year, limit: available, today }=season(new Date());
       const key="ctd-advent-v1-"+year;
       if(storeKey.current!==key) {
-        const {day: requested,invitation: via}=sharedDay();
+        const {day: requested,invitation: via, wave: incomingWave}=sharedDay();
         source.current=via || new URLSearchParams(location.search).get("from") || "direct";
         if(!["home","collection","share","download","tag"].includes(source.current)) source.current="direct";
         const invitation = via && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
+        wave.current = invitation ? incomingWave : 0;
+        if (invitation) sendGAEvent("event","advent_invite_open",{language:lang,puzzle_day:invitation,entry_source:via,invite_wave:wave.current});
         setInvitedDay(invitation);
         setDay(invitation || (requested>=1 && requested<=available && Number.isInteger(requested)?requested:today));
         storeKey.current=key;
@@ -65,12 +69,15 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
     window.addEventListener("storage",sync);
     window.addEventListener("focus",sync);
     return ()=>{clearInterval(clock);window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);};
-  },[]);
+  },[lang]);
+  useEffect(() => {
+    if (invitedDay) board.current?.scrollIntoView({block:"start"});
+  }, [invitedDay]);
   const art=ornaments[day-1], n=art.points.length;
   const step=replay??counts[day-1], done=step===n;
   const finished=counts.filter((v,i)=>v===ornaments[i].points.length).length;
   function event(name:string,other:Record<string,string|number>={}) {
-    sendGAEvent("event",name,{language:lang,puzzle_day:day,entry_source:source.current,...other});
+    sendGAEvent("event",name,{language:lang,puzzle_day:day,entry_source:source.current,invite_wave:wave.current,...other});
   }
   function choose(value:number) {
     setDay(value);setReplay(null);setHint("");setShareUrl("");
@@ -93,13 +100,25 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   }
   async function share() {
     const url=new URL(window.location.pathname,window.location.origin);
-    url.hash=`day=${day}&via=share`;
+    const outgoingWave = Math.min(wave.current+1,3);
+    url.hash=`day=${day}&via=share&wave=${outgoingWave}`;
+    const title=es?`¿Qué esconde la puerta ${day}?`:`What’s behind door ${day}?`;
+    const text=es?"Une los puntos para descubrir el adorno que te envío.":"I picked a mystery ornament for you. Connect the dots to unwrap it.";
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({title,text,url:url.href});
+        event("advent_share",{method:"native",outgoing_wave:outgoingWave});
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
     setShareUrl(url.href);
     try {
       await navigator.clipboard.writeText(url.href);
       setHint(es?"Enlace copiado.":"Challenge link copied.");
-      event("advent_share",{method:"copy"});
-    } catch {setHint(es?"Copia el enlace de abajo.":"Copy the link below.");event("advent_share",{method:"show_link"});}
+      event("advent_share",{method:"copy",outgoing_wave:outgoingWave});
+    } catch {setHint(es?"Copia el enlace de abajo.":"Copy the link below.");event("advent_share",{method:"show_link",outgoing_wave:outgoingWave});}
   }
   const positions=art.points.map(([a,b])=>[a*3.3+1,b*2.55+4]);
   async function giftTags() {
@@ -113,6 +132,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   }
   return <><div id="play" className="advent-workbench">
     <section ref={board} tabIndex={-1} className="advent-play" aria-label={es?"Reto diario":"Daily puzzle"}>
+      {invitedDay === day && <p className="advent-gift-note">{es ? `Te han regalado la puerta ${day}. Descubre qué esconde.` : `Someone sent you door ${day}. Unwrap their mystery ornament.`}</p>}
       <div className="advent-playhead">
         <label className="advent-select"><select aria-label={es?"Elegir día":"Choose a day"} value={day} disabled={!ready} onChange={e=>choose(Number(e.target.value))}>
           {ornaments.map((_,i)=><option key={i} value={i+1} disabled={i>=limit && i+1!==invitedDay}>{es?"Día":"Day"} {String(i+1).padStart(2,"0")}{counts[i]===ornaments[i].points.length?" ✓":""}</option>)}
@@ -143,7 +163,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
           <text y=".5" textAnchor="middle" dominantBaseline="central" fill={i<step?"white":"#213e32"} fontSize="12" fontWeight="bold">{i+1}</text>
         </g>)}
       </svg>
-      <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{es?"Compartir este reto":"Share this challenge"}</button>
+      <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{done ? (es?"Regalar este reto":"Send this puzzle as a gift") : (es?"Compartir este reto":"Share this challenge")}</button>
       {done && <button className="advent-replay" onClick={()=>{setReplay(0);setHint("");}}><RotateCcw size={15}/>{es?"Repetir":"Replay"}</button>}</div>
       {done && <div className="winter-reward"><strong>{es?"Tus etiquetas de regalo":"Your gift tags"}</strong>
         <p>{es?"Dos etiquetas con tu adorno y un código para regalar el reto.":"Two tags with your ornament and a scan-to-play code for the recipient."}</p>
