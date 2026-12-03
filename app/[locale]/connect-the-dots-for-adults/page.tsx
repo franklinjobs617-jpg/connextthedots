@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import ConnectDotsAdultsClient from "./ConnectDotsAdultsClient";
+import { FrenchAdultDownloads, FrenchAdultQuickDownloads } from "@/components/FrenchAdultDownloads";
 import ItalianAdultWorksheets from "@/components/ItalianAdultWorksheets";
 import SpanishAdultWorksheets from "@/components/SpanishAdultWorksheets";
 import { getAllPrintables } from "@/lib/printables-data";
@@ -46,5 +47,7 @@ export default async function Page({ params }: Props) {
     );
     if (locale === "it") return <ItalianAdultWorksheets featuredItems={featuredItems} />;
     if (locale === "es") return <SpanishAdultWorksheets featuredItems={featuredItems} />;
+    if (locale === "fr") return <ConnectDotsAdultsClient locale={locale} featuredItems={featuredItems}
+        quickDownloads={<FrenchAdultQuickDownloads />} worksheets={<FrenchAdultDownloads />} />;
     return <ConnectDotsAdultsClient locale={locale} featuredItems={featuredItems} />;
 }

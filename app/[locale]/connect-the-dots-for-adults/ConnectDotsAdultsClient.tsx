@@ -12,6 +12,8 @@ import type { PrintableItem } from "@/lib/printables-data";
 type Props = {
     locale: string;
     featuredItems: PrintableItem[];
+    quickDownloads?: React.ReactNode;
+    worksheets?: React.ReactNode;
 };
 
 interface DifficultyRow {
@@ -70,7 +72,6 @@ interface LocaleCopy {
 }
 
 const LAST_UPDATED_EN = "July 15, 2026";
-const LAST_UPDATED_FR = "15 juillet 2026";
 
 const copy: Record<string, LocaleCopy> = {
     en: {
@@ -159,27 +160,24 @@ const copy: Record<string, LocaleCopy> = {
         breadcrumbHome: "Accueil",
         breadcrumbCurrent: "Points à Relier pour Adultes",
         h1: "Points à Relier pour Adultes",
-        heroBody:
-            "Les points à relier pour adultes utilisent 100 à 300+ points numérotés, contre 10 à 25 pour les fiches destinées aux enfants — plus de détail, un temps de réalisation plus long, et un résultat vraiment stimulant. Téléchargez un PDF gratuit ci-dessous, ou importez votre propre photo pour générer un puzzle extrême personnalisé en quelques secondes.",
-        lastUpdatedLabel: `Dernière mise à jour : ${LAST_UPDATED_FR}`,
-        ctaFeatured: "Voir les Puzzles Extrêmes ↓",
+        heroBody: "Deux fiches gratuites de points à relier pour adultes : un hibou de 207 points et un observatoire de 202 points. Téléchargez le PDF en français, puis gardez le corrigé à part pour vérifier votre dessin.",
+        lastUpdatedLabel: "Mis à jour le 3 décembre 2026",
+        ctaFeatured: "Voir les aperçus, les formats et les corrigés",
         toolBoxTitle: "Créez votre propre puzzle extrême",
         signInCta: "Connectez-vous pour des crédits gratuits",
         signingIn: "Connexion…",
         creditsLeft: (n) => `${n} crédits restants`,
         noCreditsLeft: "Plus de crédits disponibles",
-        featuredTitle: "Puzzles Extrêmes et Difficiles",
-        featuredSub: "Une sélection de puzzles très détaillés pour adultes. D'autres sont ajoutés régulièrement — voici pour l'instant nos meilleurs choix par difficulté.",
+        featuredTitle: "Autres modèles de référence",
+        featuredSub: "Les anciens motifs de montagne et de mandala ci-dessous sont des illustrations de référence en anglais. Les deux fiches numérotées avec corrigé sont proposées plus haut.",
         featuredEmpty: "De nouveaux puzzles extrêmes arrivent bientôt — en attendant, utilisez le générateur ci-dessus pour créer le vôtre.",
         browseLibrary: "Parcourir toutes les fiches à imprimer →",
-        difficultyTitle: "Les Niveaux de Difficulté en un Coup d'Œil",
-        difficultySub: "Les adultes commencent généralement par le niveau difficile, puis passent au niveau extrême une fois à l'aise avec 100+ points.",
-        difficultyHeaders: { level: "Difficulté", dots: "Nombre de Points", time: "Temps Estimé", bestFor: "Idéal Pour" },
+        difficultyTitle: "Quel tracé choisir ?",
+        difficultySub: "Dans chaque dessin, les numéros sont répartis en plusieurs plages. Levez le crayon entre les plages pour garder le contour de chaque élément.",
+        difficultyHeaders: { level: "Dessin", dots: "Points", time: "Plages", bestFor: "Détail à repérer" },
         difficultyTable: [
-            { level: "Facile", dots: "10 – 25", time: "3 – 5 min", bestFor: "Tout-petits et maternelle (3–6 ans)" },
-            { level: "Moyen", dots: "25 – 60", time: "5 – 12 min", bestFor: "Enfants de 6 à 10 ans" },
-            { level: "Difficile", dots: "60 – 100", time: "12 – 20 min", bestFor: "Adolescents et adultes occasionnels" },
-            { level: "Extrême", dots: "100 – 300+", time: "20 – 45+ min", bestFor: "Adultes cherchant un défi long et détaillé" },
+            { level: "Hibou", dots: "207", time: "10", bestFor: "Les aigrettes et les rémiges forment des tracés distincts." },
+            { level: "Observatoire", dots: "202", time: "9", bestFor: "Le volet et les nervures du dôme se dessinent séparément." },
         ],
         whyTitle: "Pourquoi les adultes aiment les points à relier",
         whyItems: [
@@ -203,30 +201,10 @@ const copy: Record<string, LocaleCopy> = {
         sourceText: "Cleveland Clinic — pourquoi le coloriage pour adultes peut apaiser le cerveau (en anglais)",
         faqTitle: "Questions fréquentes",
         faqItems: [
-            {
-                q: "Qu'est-ce qu'un puzzle de points à relier pour adultes ?",
-                a: "Un puzzle de points à relier pour adultes utilise le même format numéroté que les fiches pour enfants, mais avec beaucoup plus de détail — généralement 100 à 300+ points au lieu de 10 à 50. Cette densité supplémentaire crée des contours plus fins et plus réalistes (portraits, architecture, animaux détaillés) et prend beaucoup plus de temps à compléter, ce qui fait partie de l'attrait pour les adultes.",
-            },
-            {
-                q: "Ces fiches de points à relier sont-elles vraiment gratuites ?",
-                a: "Oui. Chaque puzzle présenté sur cette page est gratuit à télécharger en PDF, sans filigrane et sans compte requis. Le générateur personnalisé plus bas sur cette page inclut également des crédits gratuits — aucun paiement n'est nécessaire pour l'essayer.",
-            },
-            {
-                q: "Combien de points comptent les puzzles pour adultes ?",
-                a: "Les puzzles difficiles sur ce site comptent de 60 à 100 points, et les puzzles extrêmes de 100 à 300+ points. À titre de comparaison, une fiche typique pour enfants compte 10 à 25 points. Plus le nombre de points est élevé, plus le détail est fin et le temps de réalisation long.",
-            },
-            {
-                q: "Puis-je créer un puzzle extrême personnalisé à partir de ma propre photo ?",
-                a: "Oui — utilisez le générateur en haut de cette page. Importez une photo avec des contours nets et bien définis (un animal de compagnie, un bâtiment, un portrait) et choisissez un nombre de points plus élevé pour un résultat plus détaillé et plus stimulant. L'outil fonctionne mieux avec des images ayant un sujet clair et un bon contraste.",
-            },
-            {
-                q: "Les puzzles de points à relier aident-ils à réduire le stress ?",
-                a: "Les tâches visuelles répétitives et concentrées comme les points à relier partagent le même mécanisme que les chercheurs associent à la réduction de l'anxiété dans le coloriage pour adultes : une attention soutenue sur une action simple tend à apaiser les pensées distrayantes. Cleveland Clinic explique pourquoi ce type d'activité créative structurée peut aider les adultes à se détendre — voir la source ci-dessous.",
-            },
-            {
-                q: "Quel format de papier utiliser pour imprimer un puzzle adulte ?",
-                a: "Tous les PDF de ce site sont formatés pour le papier A4 et Letter US. Sélectionnez « Ajuster à la page » dans votre dialogue d'impression. Pour les puzzles de 200+ points, imprimer en taille réelle (plutôt qu'en aperçu réduit) permet de mieux lire les numéros.",
-            },
+            { q: "Comment imprimer gratuitement ces points à relier pour adultes ?", a: "Choisissez le hibou ou l’observatoire. Téléchargez la fiche et son corrigé en A4 ou au format Lettre US. Les PDF en français sont gratuits, sans inscription, pour un usage personnel ou scolaire." },
+            { q: "Que signifient C et O sur la fiche ?", a: "Pour C, fermez la plage en reliant son dernier point à son premier. Pour O, arrêtez-vous au dernier point. Levez le crayon avant la plage suivante. Les numéros 207 et 202 ne sont pas à relier au point 1 du dessin." },
+            { q: "Comment garder les numéros lisibles ?", a: "Imprimez en portrait, à taille réelle (100 %), sur le papier correspondant au fichier. Vérifiez à la règle que le trait de contrôle mesure 50 mm. Vous pouvez ouvrir l’aperçu en grand avant d’imprimer." },
+            { q: "Comment créer une fiche avec ma photo ?", a: "Ouvrez le générateur depuis l’accueil en français, importez une image au contour net et vérifiez l’ordre des points avant de télécharger votre fiche." },
         ],
         relatedTitle: "Collections associées",
         relatedLinks: [
@@ -277,7 +255,7 @@ function buildJsonLd(locale: string, items: PrintableItem[]) {
                 url: `${base}${path}`,
                 description: c.metaDescription,
                 inLanguage: locale,
-                dateModified: "2026-07-15",
+                dateModified: locale === "fr" ? "2026-12-03" : "2026-07-15",
             },
             {
                 "@type": "SoftwareApplication",
@@ -316,7 +294,7 @@ function buildJsonLd(locale: string, items: PrintableItem[]) {
     };
 }
 
-export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props) {
+export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDownloads, worksheets }: Props) {
     const c = getCopy(locale);
     const { user, login, isLoggingIn } = useAuth();
     const credits = user ? parseInt(user.credits || "0", 10) : 0;
@@ -359,9 +337,10 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props
                                     {c.heroBody}
                                 </p>
                                 <p className="text-xs text-slate-500 mb-6">{c.lastUpdatedLabel}</p>
+                                {quickDownloads}
                                 <div className="flex flex-wrap gap-3 mb-2">
                                     <button
-                                        onClick={() => document.getElementById(locale === "en" ? "numbered-challenges" : "featured-puzzles")?.scrollIntoView({ behavior: "smooth" })}
+                                        onClick={() => document.getElementById(locale === "en" ? "numbered-challenges" : locale === "fr" ? "fiches-adultes" : "featured-puzzles")?.scrollIntoView({ behavior: "smooth" })}
                                         className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-full hover:bg-white/20 transition-colors text-sm"
                                     >
                                         {c.ctaFeatured}
@@ -396,6 +375,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props
                     </div>
                 </section>
 
+                {worksheets}
                 {locale === "en" && <AdultNumberedChallenges sheetIds={adultDiscoverySheetIds} />}
 
                 {/* Existing reference entries remain available after the numbered worksheets. */}
@@ -407,7 +387,9 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props
                         <p className="text-slate-500 text-sm mb-8 max-w-xl">
                             {c.featuredSub}
                         </p>
-                        {featuredItems.length > 0 ? (
+                        {locale === "fr" ? <ul className="flex flex-wrap gap-5 text-brand-blue underline">
+                            {featuredItems.map(item => <li key={item.id}><Link href={item.detailPage} hrefLang="en">{item.title}</Link></li>)}
+                        </ul> : featuredItems.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl">
                                 {featuredItems.map((item) => (
                                     <PrintableCard key={item.id} item={locale === "en" ? {
@@ -472,7 +454,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props
                 </section>
 
                 {/* ── Why adults enjoy this ── */}
-                <section className="py-12 bg-slate-50 border-b border-slate-100">
+                {locale !== "fr" && <section className="py-12 bg-slate-50 border-b border-slate-100">
                     <div className="container max-w-6xl mx-auto px-4 sm:px-6">
                         <h2 className="text-2xl font-extrabold text-slate-900 mb-8 text-center">
                             {c.whyTitle}
@@ -501,7 +483,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems }: Props
                             </a>
                         </p>
                     </div>
-                </section>
+                </section>}
 
                 {/* ── FAQ ── */}
                 <section className="py-12 md:py-16 bg-white border-b border-slate-100">
