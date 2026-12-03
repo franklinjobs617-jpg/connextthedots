@@ -2,7 +2,7 @@ import { nameTracingResponse } from './lib/name-tracing/route-policy';
 // middleware.ts
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { segmentedSheetIds } from './lib/segmented-sheet-ids';
 // Explicit English-only routes: five accepted Wave A plus five approved Wave B routes.
 const waveAIds = new Set([
@@ -21,6 +21,11 @@ const handleEnglishSheet = createMiddleware({
 });
 
 export default function middleware(request: NextRequest) {
+  const advent = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?christmas-dot-to-dot-advent-calendar\/?$/);
+  if (advent) {
+    if (advent[1] && !["en", "es"].includes(advent[1])) return new NextResponse(null, { status: 404 });
+    return handleEnglishSheet(request);
+  }
   const nameTracing = nameTracingResponse(request);
   if (nameTracing) return nameTracing;
   const match = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?printables\/([^/]+)\/?$/);

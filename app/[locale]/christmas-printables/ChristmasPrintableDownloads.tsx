@@ -1,3 +1,5 @@
+import Download from "@/components/advent/Download";
+import { calendarUrl } from "@/lib/advent/calendar";
 import Image from "next/image";
 import Link from "next/link";
 import ChristmasSegmentedEntry, { getChristmasSegmentedSheet } from "./ChristmasSegmentedEntry";
@@ -34,7 +36,7 @@ const copy = {
     "count": "Puntos numerados",
     "paper": "Papel",
     "print": "Imprime a tamaño real / 100 %. Comprueba la línea de 50 mm con una regla. Une los números en orden y el último con el 1.",
-    "note": "La decoración central del adorno ya está dibujada; une solo su contorno numerado. Cada solución usa las mismas posiciones de puntos y números que su puzzle. Los PDF están en inglés e incluyen el crédito del sitio.",
+    "note": "La decoración central del adorno ya está dibujada; une solo su contorno numerado. Cada solución usa las mismas posiciones de puntos y números que su puzzle. El árbol de 40 puntos se descarga en español y el adorno de 150 puntos en inglés.",
     "qa": "¿Qué se incluye?",
     "qb": "¿Qué dificultad tienen estos puzzles?",
     "ab": "El árbol y los regalos tienen 40 puntos numerados a 11 pt. El adorno tiene 150 puntos a 9,2 pt y está pensado para adultos que prefieren un contorno más denso. La dificultad y el tiempo no se han evaluado de forma independiente.",
@@ -120,7 +122,7 @@ const approvedFaqs = {
     },
     {
       "q": "¿Cómo descargo el puzzle y su solución?",
-      "a": "Elige un enlace de Puzzle o Solución para A4 o US Letter, abre el PDF y revisa la vista previa de impresión. El archivo anterior /ChristmasDottoDot.pdf contiene solo dos páginas A4 del P1: el árbol de 40 puntos y su solución correspondiente."
+      "a": "Elige un enlace de Puzzle o Solución para A4 o US Letter, abre el PDF y revisa la vista previa de impresión. El paquete A4 en español reúne el árbol de 40 puntos y su solución en dos páginas."
     },
     {
       "q": "¿Las descargas son gratuitas e incluyen el crédito del sitio?",
@@ -182,10 +184,17 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                     {items.map(item => <a className="font-semibold text-brand-blue underline" key={item.slug} href={`#${item.slug}`}>{item.name[lang]} · {item.count}</a>)}
                     {segmented && <a className="font-semibold text-brand-blue underline" href={`#${segmented.id}`}>{segmented.title} · {segmented.count}</a>}
                 </nav>
-                <a href="/ChristmasDottoDot.pdf" download className="mt-5 inline-block text-sm font-semibold text-brand-blue underline">{c.legacy}</a>
+                <a href={locale === "es" ? "/advent-printables/christmas-tree-40-es-A4-pack.pdf" : "/ChristmasDottoDot.pdf"} download className="mt-5 inline-block text-sm font-semibold text-brand-blue underline">{c.legacy}</a>
             </section>
+            {(locale === "en" || locale === "es") && <section className="rounded-3xl border border-emerald-800 bg-emerald-950 p-6 text-white">
+                <h2 className="text-2xl font-bold">{locale === "es" ? "Calendario de Adviento de unir puntos" : "Christmas Dot-to-Dot Advent Calendar"}</h2>
+                <p className="my-3">{locale === "es" ? "Descubre un adorno al día del 1 al 24 de diciembre. Juega en el móvil o imprime el árbol completo." : "Reveal a mystery ornament each day from December 1–24. Play on your phone or print the whole tree."}</p>
+                <a href={calendarUrl(locale) + "?from=collection"} className="inline-block rounded-full bg-white px-5 py-2 font-bold text-emerald-900">{locale === "es" ? "Jugar al reto del día" : "Play the daily challenge"} →</a>
+                <div className="mt-3 flex flex-wrap gap-4 text-sm underline">{(["A4","Letter"] as const).map(paper=><Download key={paper} lang={locale} paper={paper} source="collection"/>)}
+                {locale === "en" && <a href="/printables/snowflake-60/">60-dot snowflake</a>}</div>
+            </section>}
             {items.map(item => {
-                const base = `/printables/${item.slug}/v1/${item.slug}`;
+                const base = locale === "es" && item.slug === "christmas-tree-40" ? "/advent-printables/christmas-tree-40-es" : `/printables/${item.slug}/v1/${item.slug}`;
                 return <article id={item.slug} key={item.slug} className="grid scroll-mt-5 gap-7 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-2">
                     <div>
                         <h2 className="text-2xl font-bold">{item.name[lang]}</h2>

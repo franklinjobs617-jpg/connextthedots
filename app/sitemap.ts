@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { calendarUrl } from '@/lib/advent/calendar';
 import { getAllPrintables } from '@/lib/printables-data';
 import { segmentedSheetIds } from '@/lib/segmented-sheet-ids';
 
@@ -93,7 +94,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: 'monthly',
         priority: 0.6,
     }));
-    return [...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
+    const adventLanguages = { en: baseUrl + calendarUrl("en"), es: baseUrl + calendarUrl("es") };
+    const adventUrls = Object.values(adventLanguages).map(url => ({ url, alternates: { languages: adventLanguages } }));
+    return [...adventUrls, ...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
         url: `${baseUrl}/es/connect-the-dots-1-to-100/`,
         changeFrequency: 'monthly' as const,
         priority: 0.6,
