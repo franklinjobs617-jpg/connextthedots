@@ -27,6 +27,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   const es=lang==="es";
   const [day,setDay]=useState(1);
   const [limit,setLimit]=useState(1);
+  const [invitedDay,setInvitedDay]=useState(0);
   const [counts,setCounts]=useState<number[]>(empty);
   const [ready,setReady]=useState(false);
   const [hint,setHint]=useState("");
@@ -45,7 +46,9 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
         const {day: requested,shared}=sharedDay();
         source.current=shared?"share":new URLSearchParams(location.search).get("from")||"direct";
         if(!["home","collection","share"].includes(source.current)) source.current="direct";
-        setDay(requested>=1 && requested<=available && Number.isInteger(requested)?requested:today);
+        const invitation = shared && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
+        setInvitedDay(invitation);
+        setDay(invitation || (requested>=1 && requested<=available && Number.isInteger(requested)?requested:today));
         storeKey.current=key;
         setReplay(null);
       }
@@ -99,23 +102,32 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
     <section className="advent-play" aria-label={es?"Reto diario":"Daily puzzle"}>
       <div className="advent-playhead">
         <label className="advent-select"><select aria-label={es?"Elegir día":"Choose a day"} value={day} disabled={!ready} onChange={e=>choose(Number(e.target.value))}>
-          {ornaments.map((_,i)=><option key={i} value={i+1} disabled={i>=limit}>{es?"Día":"Day"} {String(i+1).padStart(2,"0")}{counts[i]===ornaments[i].points.length?" ✓":""}</option>)}
+          {ornaments.map((_,i)=><option key={i} value={i+1} disabled={i>=limit && i+1!==invitedDay}>{es?"Día":"Day"} {String(i+1).padStart(2,"0")}{counts[i]===ornaments[i].points.length?" ✓":""}</option>)}
         </select><ChevronDown size={16}/></label>
         <span>{step} / {n} {es?"puntos":"dots"}</span>
       </div>
       <h2>{done?art[lang]:es?"¿Qué adorno se esconde aquí?":"Which ornament is hiding here?"}</h2>
       <p className="advent-prompt" aria-live="polite">{done?(es?"¡Listo! Tu árbol tiene un adorno más.":"You did it! Find this ornament on your tree."):(es?`Toca el ${step+1} para ${step?"continuar":"empezar"}.`:`Tap ${step+1} to ${step?"keep going":"start"}.`)}</p>
-      <svg className="advent-board" viewBox="0 0 336 263" role="group" aria-label={es?"Une los puntos en orden":"Connect the numbered dots in order"}>
+      <svg className="advent-board" viewBox="0 0 336 263" role="group"
+        onClick={e=>{
+          // Resolve overlapping touch targets to the nearest numbered center.
+          const svg=e.currentTarget, matrix=svg.getScreenCTM();
+          if(!matrix) return;
+          const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+          const distances=positions.map(([x,y])=>Math.hypot(x-point.x,y-point.y));
+          const nearest=Math.min(...distances);
+          if(nearest<=24) connect(distances.indexOf(nearest));
+        }} aria-label={es?"Une los puntos en orden":"Connect the numbered dots in order"}>
         <defs><pattern id="paper-dots" x="4" y="4" width="14" height="14" patternUnits="userSpaceOnUse"><circle r=".85" cx="2" cy="2" fill="#d4d7c6"/></pattern></defs>
         <rect width="336" height="263" fill="url(#paper-dots)"/>
         {done && <polygon points={positions.join(" ")} fill="#ecbd66" stroke="#284e41" strokeWidth="2.8"/>}
         <polyline points={positions.slice(0,step).join(" ")} fill="none" stroke="#296349" strokeWidth="3" strokeLinejoin="round"/>
         {positions.map(([x,y],i)=><g key={i} role="button" tabIndex={ready&&!done?0:-1} aria-disabled={!ready||done} aria-label={`${es?"Punto":"Dot"} ${i+1}`}
-          onClick={()=>connect(i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();connect(i);}}} className="advent-dot" transform={`translate(${x},${y})`}>
-          <circle r="15" fill="transparent"/>
-          {i===step && <circle r="13" fill="#ffe8a6" stroke="#ad7b26" strokeWidth="1.3"/>}
-          <circle r={i===step?8:7.6} fill={i<step?"#27624b":"#fffdf4"} stroke="#315948" strokeWidth="1.4"/>
-          <text y=".5" textAnchor="middle" dominantBaseline="central" fill={i<step?"white":"#213e32"} fontSize="9" fontWeight="bold">{i+1}</text>
+          onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();connect(i);}}} className="advent-dot" transform={`translate(${x},${y})`}>
+          <circle r="18" fill="transparent"/>
+          {i===step && <circle r="14.5" fill="#ffe8a6" stroke="#ad7b26" strokeWidth="1.3"/>}
+          <circle r={i===step?10.5:9.3} fill={i<step?"#27624b":"#fffdf4"} stroke="#315948" strokeWidth="1.4"/>
+          <text y=".5" textAnchor="middle" dominantBaseline="central" fill={i<step?"white":"#213e32"} fontSize="12" fontWeight="bold">{i+1}</text>
         </g>)}
       </svg>
       <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{es?"Compartir este reto":"Share this challenge"}</button>
