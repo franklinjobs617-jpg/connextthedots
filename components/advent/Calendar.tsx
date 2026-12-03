@@ -44,17 +44,24 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   const wave=useRef(0);
   const started=useRef(new Set<number>());
   const volatile=useRef<Saved>({});
+  const lastEntry=useRef("");
   useEffect(()=>{
     function sync() {
       const { year, limit: available, today }=season(new Date());
       const key="ctd-advent-v1-"+year;
-      if(storeKey.current!==key) {
+      const entry = key + location.hash;
+      const changedDoor = location.hash.startsWith("#day=") && lastEntry.current !== entry;
+      if(storeKey.current!==key || changedDoor) {
         const {day: requested,invitation: via, wave: incomingWave}=sharedDay();
         source.current=via || new URLSearchParams(location.search).get("from") || "direct";
         if(!["home","collection","share","download","tag"].includes(source.current)) source.current="direct";
         const invitation = via && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
         wave.current = invitation ? incomingWave : 0;
         if (invitation) sendGAEvent("event","advent_invite_open",{language:lang,puzzle_day:invitation,entry_source:via,invite_wave:wave.current});
+        lastEntry.current=entry;
+        setShareUrl("");
+        setHint("");
+        started.current.clear();
         setInvitedDay(invitation);
         setDay(invitation || (requested>=1 && requested<=available && Number.isInteger(requested)?requested:today));
         storeKey.current=key;
@@ -67,8 +74,9 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
     sync();
     const clock=window.setInterval(sync,60000);
     window.addEventListener("storage",sync);
+    window.addEventListener("hashchange",sync);
     window.addEventListener("focus",sync);
-    return ()=>{clearInterval(clock);window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);};
+    return ()=>{clearInterval(clock);window.removeEventListener("hashchange",sync);window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);};
   },[lang]);
   useEffect(() => {
     if (invitedDay) board.current?.scrollIntoView({block:"start"});
