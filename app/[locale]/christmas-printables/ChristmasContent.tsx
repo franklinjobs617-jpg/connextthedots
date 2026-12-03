@@ -58,7 +58,7 @@ export default function ChristmasContent({ locale }: { locale: string }) {
         name: approvedLocale ? schemaNames[approvedLocale] : legacyFallbackSchema.schemaName,
         url: `https://connectthedotsprintable.online${path}`,
         about: segmented?.task?.type === "segmented"
-            ? `Three free Christmas dot-to-dot worksheets: the 40-point tree and presents, the 150-point ornament, and ${segmented.title} with ${segmented.count} points in ${segmented.task.segments.length} separate segments. Each has matching A4 and US Letter puzzle and answer PDFs.`
+            ? `Four free Christmas dot-to-dot worksheets: the 40-point tree and presents, the 100-point gift sleigh, the 150-point ornament, and ${segmented.title} with ${segmented.count} points in ${segmented.task.segments.length} separate segments. Each has matching A4 and US Letter puzzle and answer PDFs.`
             : approvedLocale ? approvedAbout[approvedLocale] : legacyFallbackSchema.schemaAbout,
         inLanguage: locale,
     };

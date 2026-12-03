@@ -1,3 +1,4 @@
+import ChristmasSleighSheet from "@/components/ChristmasSleighSheet";
 import Download from "@/components/advent/Download";
 import { calendarUrl } from "@/lib/advent/calendar";
 import Image from "next/image";
@@ -158,7 +159,7 @@ const approvedFaqs = {
 export function getChristmasFaqs(locale: string): FaqItem[] {
     const segmented = locale === "en" ? getChristmasSegmentedSheet() : undefined;
     if (segmented?.task?.type === "segmented") return approvedFaqs.en.map((faq, index) => {
-        if (index === 0) return { ...faq, a: `Three original designs are available: the 40-point tree and presents, the 150-point ornament, and ${segmented.title} with ${segmented.count} dots in ${segmented.task!.segments.length} separate segments. Each has separate A4 and US Letter puzzle and answer PDFs.` };
+        if (index === 0) return { ...faq, a: `Four individual worksheets are available: the 40-point tree and presents, the 100-point gift sleigh, the 150-point ornament, and ${segmented.title} with ${segmented.count} dots in ${segmented.task!.segments.length} separate segments. Each has separate A4 and US Letter puzzle and answer PDFs.` };
         if (index === 3) return { ...faq, a: `The original tree and ornament have 40 and 150 dots. ${segmented.title} has ${segmented.count} dots in separate numbered ranges: close only C ranges, stop at the end of O ranges, and lift your pen between ranges. Age suitability, difficulty and completion time are not independently rated; physical printing and independent full solving remain NOT TESTED.` };
         return faq;
     });
@@ -182,10 +183,16 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 <p className="mt-5 text-lg leading-8">{c.intro}</p>
                 <nav aria-label={c.label} className="mt-5 flex flex-wrap gap-4">
                     {items.map(item => <a className="font-semibold text-brand-blue underline" key={item.slug} href={`#${item.slug}`}>{item.name[lang]} · {item.count}</a>)}
+                    {locale === "en" && <a className="font-semibold text-brand-blue underline" href="#christmas-sleigh-100">Gift sleigh · exact 1–100</a>}
                     {segmented && <a className="font-semibold text-brand-blue underline" href={`#${segmented.id}`}>{segmented.title} · {segmented.count}</a>}
                 </nav>
                 <a href={locale === "es" ? "/advent-printables/christmas-tree-40-es-A4-pack.pdf" : "/ChristmasDottoDot.pdf"} download className="mt-5 inline-block text-sm font-semibold text-brand-blue underline">{c.legacy}</a>
             </section>
+            {locale === "en" && <nav aria-label="Detailed Christmas puzzles" className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2">
+                <strong>Christmas puzzles for adults</strong>
+                <a className="underline" href="#christmas-ornament-150">150-dot ornament</a>
+                <a className="underline" href="#christmas-candle-window">104-dot candle window in 12 parts</a>
+            </nav>}
             {(locale === "en" || locale === "es") && <section className="rounded-3xl border border-emerald-800 bg-emerald-950 p-6 text-white">
                 <h2 className="text-2xl font-bold">{locale === "es" ? "Calendario de Adviento de unir puntos" : "Christmas Dot-to-Dot Advent Calendar"}</h2>
                 <p className="my-3">{locale === "es" ? "Descubre un adorno al día del 1 al 24 de diciembre. Juega en el móvil o imprime el árbol completo." : "Reveal a mystery ornament each day from December 1–24. Play on your phone or print the whole tree."}</p>
@@ -193,6 +200,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 <div className="mt-3 flex flex-wrap gap-4 text-sm underline">{(["A4","Letter"] as const).map(paper=><Download key={paper} lang={locale} paper={paper} source="collection"/>)}
                 {locale === "en" && <a href="/printables/snowflake-60/">60-dot snowflake</a>}</div>
             </section>}
+            {locale === "en" && <ChristmasSleighSheet />}
             {items.map(item => {
                 const base = locale === "es" && item.slug === "christmas-tree-40" ? "/advent-printables/christmas-tree-40-es" : `/printables/${item.slug}/v1/${item.slug}`;
                 return <article id={item.slug} key={item.slug} className="grid scroll-mt-5 gap-7 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-2">

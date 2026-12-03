@@ -53,6 +53,10 @@ export default async function HundredDotCollectionPage({ params }: Props) {
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">100-Dot Printables: Connect 1–100</h1>
             <p className="mt-5 max-w-3xl text-lg leading-relaxed">Choose an elephant, hot-air balloon or seahorse. Every puzzle has exactly 100 numbered dots, with each label from 1 to 100 appearing once, and a matching answer. Download free A4 or US Letter PDFs without an account.</p>
             <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Connect 1 through 100 in order, then join 100 back to 1. Some interior details are already drawn. Each preview comes from its corresponding PDF.</p>
+            <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <a className="font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-sleigh-100">Christmas Gift Sleigh · exact 1–100 puzzle and answer</a>
+                <span className="ml-2 text-sm text-slate-700">A seasonal worksheet in A4 and US Letter.</span>
+            </p>
             <HundredDotChoices />
             <section aria-labelledby="print-instructions" className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
                 <h2 id="print-instructions" className="text-2xl font-bold">Print your puzzle and keep the answer separate</h2>
