@@ -20,7 +20,8 @@ function load(key: string) {
 }
 function sharedDay() {
   const hash = new URLSearchParams(window.location.hash.slice(1));
-  return { day: Number(hash.get("day")), shared: hash.get("via") === "share" };
+  const via = hash.get("via");
+  return { day: Number(hash.get("day")), invitation: via === "share" || via === "tag" ? via : "" };
 }
 
 export default function Calendar({lang}: {lang: AdventLocale}) {
@@ -46,10 +47,10 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       const { year, limit: available, today }=season(new Date());
       const key="ctd-advent-v1-"+year;
       if(storeKey.current!==key) {
-        const {day: requested,shared}=sharedDay();
-        source.current=shared?"share":new URLSearchParams(location.search).get("from")||"direct";
-        if(!["home","collection","share","download"].includes(source.current)) source.current="direct";
-        const invitation = shared && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
+        const {day: requested,invitation: via}=sharedDay();
+        source.current=via || new URLSearchParams(location.search).get("from") || "direct";
+        if(!["home","collection","share","download","tag"].includes(source.current)) source.current="direct";
+        const invitation = via && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
         setInvitedDay(invitation);
         setDay(invitation || (requested>=1 && requested<=available && Number.isInteger(requested)?requested:today));
         storeKey.current=key;

@@ -4,7 +4,7 @@ export async function makeGiftTags(lang: AdventLocale, day: number, paper: "A4" 
   const [{ jsPDF }, { default: makeQR }] = await Promise.all([import("jspdf"), import("qrcode-generator")]);
   const pdf = new jsPDF({ format: paper.toLowerCase(), unit: "mm" });
   const es = lang === "es", art = ornaments[day - 1];
-  const url = "https://connectthedotsprintable.online" + calendarUrl(lang) + "#day=" + day + "&via=share";
+  const url = "https://connectthedotsprintable.online" + calendarUrl(lang) + "#day=" + day + "&via=tag";
   const qr = makeQR(0, "M");
   qr.addData(url); qr.make();
   const w = pdf.internal.pageSize.getWidth();
