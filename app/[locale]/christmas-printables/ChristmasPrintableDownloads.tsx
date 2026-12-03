@@ -228,6 +228,13 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 </article>;
             })}
             {locale === "en" && <ChristmasSegmentedEntry />}
+            {locale === "en" && <aside aria-labelledby="friend-countdown-title" className="flex flex-col items-start gap-4 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 id="friend-countdown-title" className="text-xl font-bold text-emerald-950">Make a holiday countdown with friends</h2>
+                    <p className="mt-1 max-w-2xl text-sm leading-6 text-emerald-900">Share a free digital calendar and let friends tuck a note behind each door. Choose 7 days for a small group or 24 for Christmas.</p>
+                </div>
+                <a href="https://onedooraday.com/?utm_source=connectthedotsprintable&amp;utm_medium=referral&amp;utm_campaign=advent_2026&amp;utm_content=christmas_printables#create" className="shrink-0 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Make a friends calendar</a>
+            </aside>}
             <section className="rounded-3xl bg-white p-7">
                 <p className="leading-7">{c.note}</p>
                 <div className="mt-6 space-y-5">{faqs.map(f => <div key={f.q}><h2 className="text-lg font-bold">{f.q}</h2><p className="mt-2 leading-7">{f.a}</p></div>)}</div>
