@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Wand2, Brain, Sparkles, ArrowRight, Download, RefreshCw, Loader2, Lock, Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React from "react";
+import { calendarUrl } from "@/lib/advent/calendar";
 import DotGeneratorClient from "@/components/DotGeneratorClient";
 import Image from 'next/image';
 import { useLocale } from "next-intl";
@@ -217,7 +218,12 @@ export default function HomeContent() {
 
                             {/* Left Column */}
                             <div className="lg:w-1/2 text-center lg:text-left z-10 flex flex-col items-center lg:items-start">
-                                <div className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-wider text-brand-blue bg-indigo-50 rounded-full border border-indigo-100">{tHero("badge")}</div>
+                                {(locale === "en" || locale === "es") ? <a
+                                    href={calendarUrl(locale) + "?from=home"}
+                                    className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-700 bg-emerald-900 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 focus-visible:outline-2">
+                                    <span aria-hidden="true">✦</span>
+                                    {locale === "es" ? "Jugar al calendario de Adviento" : "Play the Christmas dot-to-dot calendar"} <span aria-hidden="true">→</span>
+                                </a> : <div className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-wider text-brand-blue bg-indigo-50 rounded-full border border-indigo-100">{tHero("badge")}</div>}
                                 <h1 className="font-extrabold leading-[1.1] mb-4 text-4xl md:text-5xl text-transparent bg-clip-text bg-linear-to-r from-brand-blue to-brand-purple">
                                     {tHero("titleMain")} {tHero("titleHighlight")}
                                 </h1>

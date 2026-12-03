@@ -1,0 +1,131 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Link as LinkIcon, RotateCcw } from "lucide-react";
+import { sendGAEvent } from "@next/third-parties/google";
+import { ornaments, type AdventLocale } from "@/lib/advent/calendar";
+import Tree from "./Tree";
+
+type Saved = Record<string, number[]>;
+const empty = () => ornaments.map(() => 0);
+function season(date: Date) {
+  return { year: date.getFullYear(), limit: date.getMonth() === 11 ? Math.min(date.getDate(),24) : 24,
+    today: date.getMonth() === 11 ? Math.min(date.getDate(),24) : 1 };
+}
+function load(key: string) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || "[]");
+    return ornaments.map((art,i)=>Number.isInteger(raw?.[i]) ? Math.min(art.points.length,Math.max(raw[i],0)) : 0);
+  } catch { return empty(); }
+}
+function sharedDay() {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  return { day: Number(hash.get("day")), shared: hash.get("via") === "share" };
+}
+
+export default function Calendar({lang}: {lang: AdventLocale}) {
+  const es=lang==="es";
+  const [day,setDay]=useState(1);
+  const [limit,setLimit]=useState(1);
+  const [counts,setCounts]=useState<number[]>(empty);
+  const [ready,setReady]=useState(false);
+  const [hint,setHint]=useState("");
+  const [shareUrl,setShareUrl]=useState("");
+  const [replay,setReplay]=useState<number|null>(null);
+  const [storageOK,setStorageOK]=useState(true);
+  const storeKey=useRef("");
+  const source=useRef("direct");
+  const started=useRef(new Set<number>());
+  const volatile=useRef<Saved>({});
+  useEffect(()=>{
+    function sync() {
+      const { year, limit: available, today }=season(new Date());
+      const key="ctd-advent-v1-"+year;
+      if(storeKey.current!==key) {
+        const {day: requested,shared}=sharedDay();
+        source.current=shared?"share":new URLSearchParams(location.search).get("from")||"direct";
+        if(!["home","collection","share"].includes(source.current)) source.current="direct";
+        setDay(requested>=1 && requested<=available && Number.isInteger(requested)?requested:today);
+        storeKey.current=key;
+        setReplay(null);
+      }
+      const saved=load(key);
+      setCounts(saved.map((n,i)=>Math.max(n,volatile.current[key]?.[i]||0)));
+      setLimit(available);setReady(true);
+    }
+    sync();
+    const clock=window.setInterval(sync,60000);
+    window.addEventListener("storage",sync);
+    window.addEventListener("focus",sync);
+    return ()=>{clearInterval(clock);window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);};
+  },[]);
+  const art=ornaments[day-1], n=art.points.length;
+  const step=replay??counts[day-1], done=step===n;
+  const finished=counts.filter((v,i)=>v===ornaments[i].points.length).length;
+  function event(name:string,other:Record<string,string|number>={}) {
+    sendGAEvent("event",name,{language:lang,puzzle_day:day,entry_source:source.current,...other});
+  }
+  function choose(value:number) {
+    setDay(value);setReplay(null);setHint("");setShareUrl("");
+  }
+  function connect(index:number) {
+    if(!ready||done) return;
+    if(index!==step) {
+      setHint(es?`Busca el punto ${step+1}.`:`Look for dot ${step+1}.`);return;
+    }
+    if(!started.current.has(day)) {event("advent_start");started.current.add(day);}
+    const next=step+1;
+    setHint("");
+    if(replay!==null) {setReplay(next);return;}
+    const key=storeKey.current, saved=load(key);
+    const updated=counts.map((value,i)=>Math.max(i===day-1?next:value,saved[i]));
+    volatile.current[key]=updated;
+    try {localStorage.setItem(key,JSON.stringify(updated));} catch {setStorageOK(false);}
+    setCounts(updated);
+    if(next===n) event("advent_complete");
+  }
+  async function share() {
+    const url=new URL(window.location.pathname,window.location.origin);
+    url.hash=`day=${day}&via=share`;
+    setShareUrl(url.href);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setHint(es?"Enlace copiado.":"Challenge link copied.");
+      event("advent_share",{method:"copy"});
+    } catch {setHint(es?"Copia el enlace de abajo.":"Copy the link below.");event("advent_share",{method:"show_link"});}
+  }
+  const positions=art.points.map(([a,b])=>[a*3.3+1,b*2.55+4]);
+  return <div className="advent-workbench">
+    <section className="advent-play" aria-label={es?"Reto diario":"Daily puzzle"}>
+      <div className="advent-playhead">
+        <label className="advent-select"><select aria-label={es?"Elegir día":"Choose a day"} value={day} disabled={!ready} onChange={e=>choose(Number(e.target.value))}>
+          {ornaments.map((_,i)=><option key={i} value={i+1} disabled={i>=limit}>{es?"Día":"Day"} {String(i+1).padStart(2,"0")}{counts[i]===ornaments[i].points.length?" ✓":""}</option>)}
+        </select><ChevronDown size={16}/></label>
+        <span>{step} / {n} {es?"puntos":"dots"}</span>
+      </div>
+      <h2>{done?art[lang]:es?"¿Qué adorno se esconde aquí?":"Which ornament is hiding here?"}</h2>
+      <p className="advent-prompt" aria-live="polite">{done?(es?"¡Listo! Tu árbol tiene un adorno más.":"You did it! Find this ornament on your tree."):(es?`Toca el ${step+1} para ${step?"continuar":"empezar"}.`:`Tap ${step+1} to ${step?"keep going":"start"}.`)}</p>
+      <svg className="advent-board" viewBox="0 0 336 263" role="group" aria-label={es?"Une los puntos en orden":"Connect the numbered dots in order"}>
+        <defs><pattern id="paper-dots" x="4" y="4" width="14" height="14" patternUnits="userSpaceOnUse"><circle r=".85" cx="2" cy="2" fill="#d4d7c6"/></pattern></defs>
+        <rect width="336" height="263" fill="url(#paper-dots)"/>
+        {done && <polygon points={positions.join(" ")} fill="#ecbd66" stroke="#284e41" strokeWidth="2.8"/>}
+        <polyline points={positions.slice(0,step).join(" ")} fill="none" stroke="#296349" strokeWidth="3" strokeLinejoin="round"/>
+        {positions.map(([x,y],i)=><g key={i} role="button" tabIndex={ready&&!done?0:-1} aria-disabled={!ready||done} aria-label={`${es?"Punto":"Dot"} ${i+1}`}
+          onClick={()=>connect(i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();connect(i);}}} className="advent-dot" transform={`translate(${x},${y})`}>
+          <circle r="15" fill="transparent"/>
+          {i===step && <circle r="13" fill="#ffe8a6" stroke="#ad7b26" strokeWidth="1.3"/>}
+          <circle r={i===step?8:7.6} fill={i<step?"#27624b":"#fffdf4"} stroke="#315948" strokeWidth="1.4"/>
+          <text y=".5" textAnchor="middle" dominantBaseline="central" fill={i<step?"white":"#213e32"} fontSize="9" fontWeight="bold">{i+1}</text>
+        </g>)}
+      </svg>
+      <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{es?"Compartir este reto":"Share this challenge"}</button>
+      {done && <button className="advent-replay" onClick={()=>{setReplay(0);setHint("");}}><RotateCcw size={15}/>{es?"Repetir":"Replay"}</button>}</div>
+      <span role="status" className="advent-status">{hint}</span>
+      {shareUrl && <input className="advent-share" aria-label={es?"Enlace al reto":"Challenge link"} value={shareUrl} readOnly onFocus={e=>e.target.select()}/>}
+    </section>
+    <aside className="advent-forest"><div className="advent-foresthead"><h2>{es?"Mi árbol":"My ornament tree"}</h2><span><Check size={14}/> {finished} / 24</span></div>
+      <Tree progress={counts} day={day}/>
+      <p>{!storageOK?(es?"Este navegador solo conserva el progreso en esta pestaña.":"This browser can only keep progress in this tab."):(es?"Cada adorno que termines se ilumina. Tu progreso se guarda en este navegador.":"Each finished ornament lights up. Your progress stays in this browser.")}</p>
+    </aside>
+  </div>;
+}
