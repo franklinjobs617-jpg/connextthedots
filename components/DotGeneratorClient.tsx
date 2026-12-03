@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "@/i18n/routing";
+import { offerAdvent } from "@/components/advent/HomeInvite";
 import { jsPDF } from "jspdf";
 import { layoutGeneratorLabels } from "@/lib/generator-label-layout";
 import { getGeneratorUi } from "@/lib/generator-ui-copy";
@@ -1374,11 +1375,11 @@ export default function DotGeneratorClient({
             );
           }
 
-          doc.save("connect-dots.pdf");
+          await doc.save("connect-dots.pdf", { returnPromise: true });
         }
 
         // 触发 Upsell 弹窗 (引导付费去水印)
-        setTimeout(showUpsellTip, 1500);
+        if (!offerAdvent(fmt)) setTimeout(showUpsellTip, 1500);
       } catch (err) {
         console.error("Download failed:", err);
         showTip(ui().downloadFailed, "error");

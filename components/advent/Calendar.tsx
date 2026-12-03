@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Link as LinkIcon, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, LockKeyhole, Star, Link as LinkIcon, RotateCcw } from "lucide-react";
 import { sendGAEvent } from "@next/third-parties/google";
 import { ornaments, type AdventLocale } from "@/lib/advent/calendar";
 import Tree from "./Tree";
@@ -31,6 +31,9 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
   const [counts,setCounts]=useState<number[]>(empty);
   const [ready,setReady]=useState(false);
   const [hint,setHint]=useState("");
+  const [paper,setPaper]=useState<"A4"|"Letter">("A4");
+  const [preparing,setPreparing]=useState(false);
+  const board=useRef<HTMLElement>(null);
   const [shareUrl,setShareUrl]=useState("");
   const [replay,setReplay]=useState<number|null>(null);
   const [storageOK,setStorageOK]=useState(true);
@@ -45,7 +48,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       if(storeKey.current!==key) {
         const {day: requested,shared}=sharedDay();
         source.current=shared?"share":new URLSearchParams(location.search).get("from")||"direct";
-        if(!["home","collection","share"].includes(source.current)) source.current="direct";
+        if(!["home","collection","share","download"].includes(source.current)) source.current="direct";
         const invitation = shared && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
         setInvitedDay(invitation);
         setDay(invitation || (requested>=1 && requested<=available && Number.isInteger(requested)?requested:today));
@@ -98,8 +101,17 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
     } catch {setHint(es?"Copia el enlace de abajo.":"Copy the link below.");event("advent_share",{method:"show_link"});}
   }
   const positions=art.points.map(([a,b])=>[a*3.3+1,b*2.55+4]);
-  return <div className="advent-workbench">
-    <section className="advent-play" aria-label={es?"Reto diario":"Daily puzzle"}>
+  async function giftTags() {
+    setPreparing(true);
+    try {
+      const {makeGiftTags} = await import("./giftTags");
+      await makeGiftTags(lang,day,paper);
+      event("advent_tag_export",{paper_size:paper});
+    } catch { setHint(es?"No se pudo preparar el archivo. Vuelve a intentarlo.":"Could not prepare the file. Please try again."); }
+    finally {setPreparing(false);}
+  }
+  return <><div id="play" className="advent-workbench">
+    <section ref={board} tabIndex={-1} className="advent-play" aria-label={es?"Reto diario":"Daily puzzle"}>
       <div className="advent-playhead">
         <label className="advent-select"><select aria-label={es?"Elegir día":"Choose a day"} value={day} disabled={!ready} onChange={e=>choose(Number(e.target.value))}>
           {ornaments.map((_,i)=><option key={i} value={i+1} disabled={i>=limit && i+1!==invitedDay}>{es?"Día":"Day"} {String(i+1).padStart(2,"0")}{counts[i]===ornaments[i].points.length?" ✓":""}</option>)}
@@ -132,6 +144,10 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       </svg>
       <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{es?"Compartir este reto":"Share this challenge"}</button>
       {done && <button className="advent-replay" onClick={()=>{setReplay(0);setHint("");}}><RotateCcw size={15}/>{es?"Repetir":"Replay"}</button>}</div>
+      {done && <div className="winter-reward"><strong>{es?"Tus etiquetas de regalo":"Your gift tags"}</strong>
+        <p>{es?"Dos etiquetas con tu adorno y un código para regalar el reto.":"Two tags with your ornament and a scan-to-play code for the recipient."}</p>
+        <label>{es?"Papel ":"Paper "}<select aria-label={es?"Tamaño de papel":"Tag paper size"} value={paper} onChange={e=>setPaper(e.target.value as "A4"|"Letter")}><option>A4</option><option value="Letter">US Letter</option></select></label>
+        <button type="button" className="winter-primary" onClick={giftTags} disabled={preparing}>{preparing?"…":es?"Descargar etiquetas (PDF)":"Download gift tags (PDF)"}</button></div>}
       <span role="status" className="advent-status">{hint}</span>
       {shareUrl && <input className="advent-share" aria-label={es?"Enlace al reto":"Challenge link"} value={shareUrl} readOnly onFocus={e=>e.target.select()}/>}
     </section>
@@ -139,5 +155,14 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       <Tree progress={counts} day={day}/>
       <p>{!storageOK?(es?"Este navegador solo conserva el progreso en esta pestaña.":"This browser can only keep progress in this tab."):(es?"Cada adorno que termines se ilumina. Tu progreso se guarda en este navegador.":"Each finished ornament lights up. Your progress stays in this browser.")}</p>
     </aside>
-  </div>;
+  </div><section className="winter-doors" id="doors"><div className="winter-door-heading"><h2>{es?"Las 24 puertas":"The 24 doors"}</h2><span>{finished}/24 {es?"adornos":"ornaments"}</span></div>
+    <p>{es?"Elige una puerta abierta para jugar o recuperar un día. Las que llevan candado se abren en la fecha indicada.":"Choose an open door to play or catch up. Locked doors open on the December date shown."}</p>
+    <div className="winter-door-grid">{ornaments.map((o,i)=>{
+      const value=i+1, locked=!ready || (value>limit && value!==invitedDay), lit=counts[i]===o.points.length;
+      return <button type="button" key={value} disabled={locked} aria-current={value===day?"date":undefined}
+        aria-label={(es?"Día ":"Day ")+value+" · "+(locked?(es?"cerrada":"locked"):lit?o[lang]:(es?"abrir":"open"))}
+        onClick={()=>{choose(value);board.current?.focus({preventScroll:true});board.current?.scrollIntoView({block:"start"});}}>
+        <strong>{String(value).padStart(2,"0")}</strong>
+        {lit?<Check size={15}/>:locked?<LockKeyhole size={13}/>:<Star size={14}/>}</button>;
+    })}</div></section></>;
 }

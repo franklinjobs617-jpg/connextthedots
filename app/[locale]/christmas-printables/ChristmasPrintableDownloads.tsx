@@ -1,4 +1,5 @@
 import ChristmasSleighSheet from "@/components/ChristmasSleighSheet";
+import "@/components/advent/winter.css";
 import Download from "@/components/advent/Download";
 import { calendarUrl } from "@/lib/advent/calendar";
 import Image from "next/image";
@@ -193,12 +194,19 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 <a className="underline" href="#christmas-ornament-150">150-dot ornament</a>
                 <a className="underline" href="#christmas-candle-window">104-dot candle window in 12 parts</a>
             </nav>}
-            {(locale === "en" || locale === "es") && <section className="rounded-3xl border border-emerald-800 bg-emerald-950 p-6 text-white">
-                <h2 className="text-2xl font-bold">{locale === "es" ? "Calendario de Adviento de unir puntos" : "Christmas Dot-to-Dot Advent Calendar"}</h2>
-                <p className="my-3">{locale === "es" ? "Descubre un adorno al día del 1 al 24 de diciembre. Juega en el móvil o imprime el árbol completo." : "Reveal a mystery ornament each day from December 1–24. Play on your phone or print the whole tree."}</p>
-                <a href={calendarUrl(locale) + "?from=collection"} className="inline-block rounded-full bg-white px-5 py-2 font-bold text-emerald-900">{locale === "es" ? "Jugar al reto del día" : "Play the daily challenge"} →</a>
-                <div className="mt-3 flex flex-wrap gap-4 text-sm underline">{(["A4","Letter"] as const).map(paper=><Download key={paper} lang={locale} paper={paper} source="collection"/>)}
-                {locale === "en" && <a href="/printables/snowflake-60/">60-dot snowflake</a>}</div>
+            {(locale === "en" || locale === "es") && <section className="winter-collection">
+                <div className="winter-collection-top winter-scene"><div>
+                    <small className="winter-date">{locale === "es" ? "1–24 DE DICIEMBRE" : "DECEMBER 1–24"}</small>
+                    <h2>{locale === "es" ? "Calendario de Adviento de unir puntos" : "Christmas Dot-to-Dot Advent Calendar"}</h2>
+                    <p>{locale === "es" ? "Abre una puerta, une sus puntos y cuelga el adorno en tu árbol." : "Open a door, join its dots and hang the ornament on your tree."}</p>
+                    <a className="winter-primary" href={calendarUrl(locale) + "?from=collection"}>{locale === "es" ? "Jugar al reto del día" : "Play the daily puzzle"} →</a>
+                </div></div>
+                <div className="winter-paper-shelf"><figure><a href={`/advent-printables/tree-${locale}-A4-puzzle.png`}><Image src={`/advent-printables/tree-${locale}-A4-puzzle.png`} alt={locale === "es" ? "Vista del árbol con 24 grupos de puntos" : "Full-page tree with 24 numbered ornament puzzles"} width={774} height={1095} unoptimized/></a></figure><div>
+                    <h3>{locale === "es" ? "Una hoja para el árbol, cuatro para compartir" : "One tree poster, four pages to share"}</h3>
+                    <p>{locale === "es" ? "Imprime la primera página para la pared. Las cuatro siguientes tienen seis adornos ampliados cada una. El solucionario sigue el mismo orden." : "Print page 1 for the wall. The next four sheets each have six larger ornaments to pass around. The answer pack follows the same order."}</p>
+                    <div className="winter-pack-links">{(["A4","Letter"] as const).map(paper=><div key={paper}><Download lang={locale} paper={paper} source="collection"/><Download lang={locale} paper={paper} source="collection" answer/></div>)}</div>
+                    {locale === "en" && <a className="underline" href="/printables/snowflake-60/">Try the 60-dot snowflake →</a>}
+                </div></div>
             </section>}
             {locale === "en" && <ChristmasSleighSheet />}
             {items.map(item => {
