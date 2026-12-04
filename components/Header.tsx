@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useId } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { sheetLanguageTarget } from "@/lib/original-sheets";
 import Image from "next/image";
+import ChristmasNav from "./advent/ChristmasNav";
 import FreePrintablesMenu from "./FreePrintablesMenu";
 import { collectionCopy } from "@/lib/printable-collections";
 import { NAME_TRACING_HREF, nameTracingLink } from "@/lib/tool-navigation";
@@ -367,6 +368,7 @@ export default function Header() {
           </span>
         </Link>
 
+        {pathname === "/" && <div className="lg:hidden"><ChristmasNav placement="header" /></div>}
         <div className="lg:hidden shrink-0 mx-2 flex items-center gap-3">
           <LanguageDropdown />
         </div>
@@ -403,6 +405,7 @@ export default function Header() {
               {t(item.labelKey)}
             </Link>
           ))}
+          {pathname === "/" && <ChristmasNav placement="header" />}
           <LanguageDropdown />
 
           {isLoggedIn ? (

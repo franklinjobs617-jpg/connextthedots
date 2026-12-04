@@ -22,7 +22,7 @@ function sharedDay() {
   const hash = new URLSearchParams(window.location.hash.slice(1));
   const via = hash.get("via");
   const wave = hash.get("wave");
-  return { day: Number(hash.get("day")), wave: via === "share" ? (wave === "2" ? 2 : wave === "3" ? 3 : 1) : 0, invitation: via === "share" || via === "tag" ? via : "" };
+  return { day: Number(hash.get("day")), wave: via === "share" ? (wave === "2" ? 2 : wave === "3" ? 3 : 1) : 0, invitation: via === "share" || via === "tag" || via === "postcard" ? via : "" };
 }
 
 export default function Calendar({lang}: {lang: AdventLocale}) {
@@ -54,7 +54,7 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       if(storeKey.current!==key || changedDoor) {
         const {day: requested,invitation: via, wave: incomingWave}=sharedDay();
         source.current=via || new URLSearchParams(location.search).get("from") || "direct";
-        if(!["home","collection","share","download","tag"].includes(source.current)) source.current="direct";
+        if(!["home","collection","share","download","tag","postcard"].includes(source.current)) source.current="direct";
         const invitation = via && Number.isInteger(requested) && requested >= 1 && requested <= 24 ? requested : 0;
         wave.current = invitation ? incomingWave : 0;
         if (invitation) sendGAEvent("event","advent_invite_open",{language:lang,puzzle_day:invitation,entry_source:via,invite_wave:wave.current});
