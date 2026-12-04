@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
 import { calendarUrl, type AdventLocale } from "@/lib/advent/calendar";
 import SleighFlight from "./SleighFlight";
+import RelayLink from "./RelayLink";
 import "./winter.css";
 
 export function offerAdvent(format: string) {
@@ -28,7 +29,7 @@ export function HomeBanner({ lang }: { lang: AdventLocale }) {
         <strong>{es ? "El árbol de Adviento" : "The Advent Tree"}</strong>
         <span>{es ? "Une los puntos y descubre un adorno cada día." : "Connect the dots to unwrap a new ornament each day."}</span>
         <b>{es ? "Abrir el reto del día" : "Open the daily puzzle"} <span aria-hidden="true">→</span></b></span>
-    </a><SleighFlight lang={lang}/></div>;
+    </a><SleighFlight lang={lang}/><RelayLink lang={lang} source="home" className="winter-home-relay"/></div>;
 }
 export default function HomeInvite({ lang }: { lang: AdventLocale }) {
   const es = lang === "es";

@@ -33,3 +33,62 @@
 @media(max-width:700px){.winter-scene>div{background:linear-gradient(90deg,#082e3aff 0%,#082e3ae6 37%,#082e3a55 70%,transparent);padding:17px}.advent-intro.winter-scene{background-position:68% center}.advent-intro.winter-scene h1{max-width:13ch}.winter-scene p{width:70%}.winter-scene nav{gap:10px;font-size:.83rem}.winter-scene nav a:not(.winter-primary){background:#123d41;border-radius:5px;padding:6px}.winter-door-grid{grid-template-columns:repeat(6,1fr)}.winter-door-grid button{min-height:51px}.winter-pairs,.winter-table>div{grid-template-columns:1fr}.winter-pairs{gap:12px}.winter-stamps{grid-template-columns:repeat(4,1fr)}.winter-stamps:has(>div){grid-template-columns:repeat(6,1fr);max-width:100%}.winter-table>div{gap:3px}}
 .advent-play {scroll-margin-top:80px}
 .advent-gift-note {margin:0 0 12px;padding:10px 14px;background:#fcf0d1;border-left:3px solid #ab7240;color:#553a24;font-family:Georgia,serif}
+
+.christmas-relay {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(210px,1fr);
+  margin: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid #d8c491;
+  border-radius: 23px;
+  background: #fff9e9;
+  box-shadow: 0 14px 32px #28463216;
+  scroll-margin-top: 12px;
+}
+.relay-panel { padding: clamp(18px,3.4vw,38px); }
+.relay-panel h2 {
+  font: 700 clamp(1.8rem,3.6vw,3rem)/1.04 Georgia, serif;
+  letter-spacing: -.04em;
+  color: #193c33;
+  margin: 0 0 .6rem;
+}
+.relay-panel > p { max-width: 46ch; }
+.relay-panel .advent-board { max-height: 290px; background: #fffdf7; }
+.relay-prompt { margin-top: .65rem; font-weight: 700; }
+.relay-forest {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 15px;
+  background: radial-gradient(ellipse at 50% 48%, #285a51, #122e37 75%);
+  color: #fff1c3;
+}
+.relay-forest-lit { background: radial-gradient(ellipse at 50% 30%, #886940, #245648 47%, #122e37 85%); }
+.relay-count {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 1px solid #d6a96e80;
+  border-radius: 2rem;
+  padding: .42rem .75rem;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.relay-tree { width: min(85%,245px); height: auto; display: block; }
+.relay-actions, .relay-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.relay-actions { margin-top: 18px; }
+.relay-actions button { display: inline-flex; min-height: 44px; align-items: center; gap: .45rem; cursor: pointer; }
+.relay-save { padding: 6px 11px; border: 1px solid #999d7d; border-radius: 7px; font-weight: 700; }
+.relay-nav { margin-top: 12px; }
+.relay-nav a, .relay-after-puzzle a { font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.relay-nav a { display: inline-flex; gap: .2rem; align-items: center; min-height: 32px; }
+.relay-after-puzzle { margin: .7rem 0; }
+@media (max-width: 700px) {
+  .christmas-relay { grid-template-columns: minmax(0,1fr); }
+  .relay-panel { padding: 16px; }
+  .relay-forest { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .relay-tree { width: min(80%,130px); }
+  .relay-count { justify-self: end; font-size: .72rem; }
+}
