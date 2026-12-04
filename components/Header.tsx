@@ -368,7 +368,6 @@ export default function Header() {
           </span>
         </Link>
 
-        {pathname === "/" && <div className="lg:hidden"><ChristmasNav placement="header" /></div>}
         <div className="lg:hidden shrink-0 mx-2 flex items-center gap-3">
           <LanguageDropdown />
         </div>
@@ -427,6 +426,7 @@ export default function Header() {
           )}
         </div>
       </nav>
+      {pathname === "/" && (locale === "en" || locale === "es") && <div className="flex justify-end border-b border-emerald-900/15 bg-emerald-50 px-4 py-1.5 lg:hidden"><ChristmasNav placement="header" /></div>}
 
       {isMobileMenuOpen && (
         <div id={mobileId} className="lg:hidden bg-white border-b border-gray-100 p-4 fixed top-[77px] left-0 w-full z-40 shadow-lg max-h-[calc(100dvh-77px)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200">
