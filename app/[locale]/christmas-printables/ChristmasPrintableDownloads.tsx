@@ -181,7 +181,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
     return <main className="bg-slate-50 py-10 text-slate-800">
         <div className="mx-auto max-w-6xl space-y-8 px-5">
             <section className={workshop ? "overflow-hidden rounded-3xl bg-[#123b37] text-[#fff9e6] shadow-sm" : "rounded-3xl bg-white shadow-sm"}>
-              <div className={workshop ? "grid gap-5 bg-[linear-gradient(90deg,rgba(8,42,46,.98),rgba(12,58,60,.68)),url('/advent-printables/winter-village.webp')] bg-cover bg-center p-5 sm:p-8 md:grid-cols-[1fr_165px]" : "p-7"}>
+              <div className={workshop ? "christmas-shelf-hero grid gap-5 px-5 pb-6 sm:px-8 sm:pb-8 md:grid-cols-[1fr_165px]" : "p-7"}>
                 <div>
                 <p className={workshop ? "mb-3 text-sm font-bold text-amber-200" : "mb-3 text-sm font-bold text-brand-blue"}>{c.label}</p>
                 <h1 className="text-3xl font-extrabold md:text-5xl">{c.h1}</h1>
@@ -195,7 +195,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                     <Image src={`/advent-printables/tree-${locale}-A4-puzzle.png`} alt={locale === "es" ? "Vista del árbol de Adviento para imprimir" : "Printable Advent tree with twenty-four small dot-to-dot ornaments"} width={774} height={1095} unoptimized/>
                 </a>}
               </div>
-              <nav aria-label={c.label} className={workshop ? "flex flex-wrap gap-x-4 gap-y-3 bg-[#f5e9cb] px-5 py-4 text-sm text-emerald-950 sm:px-8" : "flex flex-wrap gap-4 px-7 pb-7"}>
+              <nav aria-label={c.label} className={workshop ? "christmas-shelf-samples" : "flex flex-wrap gap-4 px-7 pb-7"}>
                   {items.map(item => <a className="font-semibold underline underline-offset-4" key={item.slug} href={`#${item.slug}`}>{item.name[lang]} · {item.count}</a>)}
                   {locale === "en" && <a className="font-semibold underline underline-offset-4" href="#christmas-sleigh-100">Gift sleigh · 1–100</a>}
                   {segmented && <a className="font-semibold underline underline-offset-4" href={`#${segmented.id}`}>{segmented.title} · {segmented.count}</a>}

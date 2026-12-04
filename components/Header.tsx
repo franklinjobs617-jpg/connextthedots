@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useId } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { sheetLanguageTarget } from "@/lib/original-sheets";
 import Image from "next/image";
-import ChristmasNav from "./advent/ChristmasNav";
+import ChristmasHeader from "./advent/ChristmasHeader";
 import FreePrintablesMenu from "./FreePrintablesMenu";
 import { collectionCopy } from "@/lib/printable-collections";
 import { NAME_TRACING_HREF, nameTracingLink } from "@/lib/tool-navigation";
@@ -404,7 +404,6 @@ export default function Header() {
               {t(item.labelKey)}
             </Link>
           ))}
-          {pathname === "/" && <ChristmasNav placement="header" />}
           <LanguageDropdown />
 
           {isLoggedIn ? (
@@ -426,7 +425,9 @@ export default function Header() {
           )}
         </div>
       </nav>
-      {pathname === "/" && (locale === "en" || locale === "es") && <div className="flex justify-end border-b border-emerald-900/15 bg-emerald-50 px-4 py-1.5 lg:hidden"><ChristmasNav placement="header" /></div>}
+      {!isMobileMenuOpen && (locale === "en" || locale === "es") &&
+        ["/", "/christmas-printables", "/christmas-dot-to-dot-advent-calendar"].includes(pathname.replace(/(.+)\/$/, "$1")) &&
+        <ChristmasHeader lang={locale} pathname={pathname} />}
 
       {isMobileMenuOpen && (
         <div id={mobileId} className="lg:hidden bg-white border-b border-gray-100 p-4 fixed top-[77px] left-0 w-full z-40 shadow-lg max-h-[calc(100dvh-77px)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200">

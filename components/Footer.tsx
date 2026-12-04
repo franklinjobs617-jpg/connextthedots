@@ -20,7 +20,7 @@ export default function Footer() {
   return (
     <footer className="bg-brand-dark text-slate-400 py-16 text-sm border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-6">
-        {pathname === "/" && <ChristmasNav placement="footer" />}
+        {pathname === "/" && <ChristmasNav />}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-slate-800 pb-12 mb-8">
           {/* 第一列: 信息与语言选择 */}
           <div>
