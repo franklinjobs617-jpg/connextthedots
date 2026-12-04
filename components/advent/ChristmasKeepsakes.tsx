@@ -109,7 +109,7 @@ export default function ChristmasKeepsakes({lang}: {lang: AdventLocale}) {
 
   return <section aria-label={lang === "es" ? "Taller de Navidad" : "Christmas workshop"} className="space-y-5">
     <div className="grid gap-5 md:grid-cols-2">
-      <article id="advent-postcard" className="scroll-mt-20 rounded-3xl border border-amber-200 bg-[#fff8e7] p-5 sm:p-7">
+      <article id="advent-postcard" className="christmas-tile scroll-mt-20 overflow-hidden rounded-3xl border border-amber-200 bg-[#fff8e7] p-5 sm:p-7">
         <h2 className="font-serif text-3xl font-bold text-emerald-950">{c.post}</h2>
         <p className="mt-2 leading-6 text-emerald-950">{c.letter}</p>
         <div aria-label={c.sample} className="my-5 grid grid-cols-[2fr_1fr] gap-3 rounded-xl border border-amber-600/30 bg-white p-4 text-emerald-950 shadow-sm">
@@ -123,7 +123,7 @@ export default function ChristmasKeepsakes({lang}: {lang: AdventLocale}) {
         <button type="button" className={"mt-3 "+button} disabled={busy !== null} onClick={()=>download("postcard")}>{c.card}</button>
         <p role="status" className="mt-2 text-sm">{postStatus}</p>
       </article>
-      <article id="decorate-tree" className="scroll-mt-20 rounded-3xl border border-emerald-200 bg-[#edf3e6] p-5 sm:p-7">
+      <article id="decorate-tree" className="christmas-tile scroll-mt-20 overflow-hidden rounded-3xl border border-emerald-200 bg-[#edf3e6] p-5 sm:p-7">
         <h2 className="font-serif text-3xl font-bold text-emerald-950">{c.tree}</h2>
         <p className="mt-2 leading-6 text-emerald-950">{c.play}</p>
         <div ref={tree} className="mx-auto max-w-64"><Tree progress={progress} day={picked + 1}/></div>

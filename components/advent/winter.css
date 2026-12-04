@@ -41,3 +41,77 @@
 }
 @media (prefers-reduced-motion:reduce){.sleigh-team,.sleigh-snow{animation:none}.sleigh-control{display:none}}
 @media print {.sleigh-sky,.sleigh-control{display:none}}
+
+/* Festive accents share the illustrated garland and warm print palette. */
+.winter-home-frame {border-radius:0 0 20px 20px}
+.winter-home-frame::after,.advent-intro.winter-scene::after,.christmas-shelf-hero::after {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:11px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 10px 5px,#ffe0a0 1.4px,#ffca633d 2.5px,transparent 5px) 0 0 / 35px 10px,
+    radial-gradient(circle at 8px 6px,#fbad83 1.2px,#d3905048 2.5px,transparent 5px) 20px 0 / 70px 10px;
+}
+.winter-home-copy {
+  background:linear-gradient(90deg,#082c31f5,#0d383cbd 49%,transparent 81%);
+}
+.winter-home b {
+  border:1px solid #f6cb8c;
+  box-shadow:0 3px 0 #482e29;
+}
+.winter-home b,.winter-primary {min-height:40px}
+.christmas-shelf-hero {
+  position:relative;
+  isolation:isolate;
+  padding-top:clamp(26px,4vw,45px);
+  background-color:#123b37;
+  background-image:linear-gradient(90deg,#082c32f8 1%,#092f32dc 46%,#0e373c4d 100%),url('/advent-printables/winter-village.webp');
+  background-position:center 55%;
+  background-size:cover;
+}
+.christmas-shelf-hero::before {
+  content:"";
+  position:absolute;
+  top:-3px;
+  right:0;
+  width:min(46%,440px);
+  aspect-ratio:4.2;
+  z-index:-1;
+  background:url('/advent-printables/christmas-garland.webp') right top/contain no-repeat;
+  pointer-events:none;
+}
+.christmas-shelf-hero h1 {font-family:Georgia,serif;letter-spacing:-.035em}
+.christmas-shelf-samples {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px 10px;
+  padding:14px clamp(14px,3vw,32px);
+  background:#faedcf;
+  color:#21463a;
+  font-size:.85rem;
+}
+.christmas-shelf-samples a {
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:4px 11px;
+  border:1px solid #bb9e69;
+  border-radius:6px;
+  background:#fff7e5;
+  text-decoration:none;
+}
+.christmas-shelf-samples a:hover {background:#fffbf1;text-decoration:underline}
+.christmas-tile {
+  background-image:repeating-linear-gradient(115deg,#9d463b 0 8px,#f6e7bd 8px 16px,#315b49 16px 24px,#f6e7bd 24px 32px);
+  background-repeat:no-repeat;
+  background-position:left top;
+  background-size:100% 5px;
+}
+@media (max-width:720px) {
+  .winter-home-frame {border-radius:0}
+  .winter-home-copy {background:linear-gradient(90deg,#092e39 5%,#092e39ed 48%,transparent 91%);padding-top:13px}
+  .christmas-shelf-hero::before {width:52%;opacity:.78}
+}

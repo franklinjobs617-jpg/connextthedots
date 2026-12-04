@@ -1,0 +1,65 @@
+.christmas-header {
+  background: linear-gradient(110deg, #133e36 3%, #18483c 46%, #123631 100%);
+  color: #fff9ea;
+  border-block: 1px solid #aa884d;
+}
+.christmas-header-inner {
+  max-width: 1336px;
+  margin: auto;
+  padding: 5px clamp(12px, 2.4vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 38px);
+}
+.christmas-header-title {
+  flex: none;
+  color: #ffe6af;
+  font: 700 1.24rem Georgia, serif;
+  padding-inline-start: 72px;
+  background: url("/advent-printables/christmas-garland.webp") left center / 64px auto no-repeat;
+}
+.christmas-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+}
+.christmas-header a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  color: inherit;
+  line-height: 1.25;
+  font-size: .825rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.christmas-header svg { flex: none; color: #ffd78e; }
+.christmas-header li:first-child a {
+  background: #ffe1a6;
+  color: #183c34;
+}
+.christmas-header li:first-child svg { color: #763923; }
+.christmas-header a:hover, .christmas-header a[aria-current] { box-shadow: inset 0 0 0 1px #e9bc79; background-color: #275849; }
+.christmas-header li:first-child a[aria-current], .christmas-header li:first-child a:hover { background-color: #fff2cf; }
+.christmas-header a:focus-visible { outline: 2px solid #fff2cf; outline-offset: -2px; }
+.christmas-header-compact { display: none; }
+
+@media(max-width: 900px) {
+  .christmas-header-inner { display: block; padding-block: 3px; }
+  .christmas-header-title, .christmas-header-full { display: none; }
+  .christmas-header-compact { display: inline; }
+  .christmas-header ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .christmas-header a {
+    flex-direction: column;
+    gap: 3px;
+    padding-inline: 3px;
+    min-height: 49px;
+    font-size: clamp(.63rem, 2.5vw, .82rem);
+  }
+  .christmas-header svg { width: 16px; height: 16px; }
+}
