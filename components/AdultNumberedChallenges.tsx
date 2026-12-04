@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { segmentedSheets } from "@/lib/segmented-sheets";
 import { sheetAsset } from "@/lib/original-sheets";
 import { defaultSegmentedSheetIds } from "@/lib/segmented-sheet-ids";
 
 /** Existing English worksheets and their final-PDF previews; no new assets. */
-export default function AdultNumberedChallenges({ legacyAnchor = true, sheetIds = defaultSegmentedSheetIds }: { legacyAnchor?: boolean; sheetIds?: readonly string[] }) {
+export default function AdultNumberedChallenges({ legacyAnchor = true, sheetIds = defaultSegmentedSheetIds, featured }: { legacyAnchor?: boolean; sheetIds?: readonly string[]; featured?: ReactNode }) {
   const sheets = segmentedSheets.filter(sheet => sheetIds.includes(sheet.id));
   const quantity = sheets.length === 2 ? "Two" : sheets.length === 3 ? "Three" : sheets.length === 4 ? "Four" : String(sheets.length);
   const expanded = sheets.length > defaultSegmentedSheetIds.length;
@@ -12,7 +13,8 @@ export default function AdultNumberedChallenges({ legacyAnchor = true, sheetIds 
     {legacyAnchor && <span id="featured-puzzles" className="block scroll-mt-24" aria-hidden="true" />}
     <div className="container mx-auto max-w-6xl px-4 sm:px-6">
       <h2 id="numbered-challenges-title" className="text-2xl font-extrabold text-slate-900">Numbered worksheets: previews and downloads</h2>
-      <p className="mt-3 max-w-3xl text-slate-600">{quantity} original worksheets include numbered internal features as well as their main contours. Choose separate A4 or US Letter puzzle and matching answer PDFs. Lift your pen between ranges; close only ranges marked C and stop at the end of ranges marked O.</p>
+      <p className="mt-3 max-w-3xl text-slate-600">{featured ? "These" : quantity} original worksheets include numbered internal features as well as their main contours. Choose separate A4 or US Letter puzzle and matching answer PDFs. Lift your pen between ranges; close only ranges marked C and stop at the end of ranges marked O.</p>
+      {featured}
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {sheets.map(sheet => <article key={sheet.id} data-adult-worksheet={sheet.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <a href={`/printables/${sheet.id}/`} hrefLang="en" className="block bg-slate-50 p-4 focus-visible:outline-2 focus-visible:outline-offset-2">

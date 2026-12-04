@@ -1,3 +1,4 @@
+import ChristmasKeepsakes from "@/components/advent/ChristmasKeepsakes";
 import ChristmasSleighSheet from "@/components/ChristmasSleighSheet";
 import "@/components/advent/winter.css";
 import Download from "@/components/advent/Download";
@@ -174,26 +175,35 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
     const lang = locale === "es" || locale === "it" ? locale : "en";
     const c = copy[lang];
     const prefix = locale === "en" ? "" : `/${locale}`;
+    const workshop = locale === "en" || locale === "es";
     const faqs = getChristmasFaqs(locale);
     const segmented = locale === "en" ? getChristmasSegmentedSheet() : undefined;
     return <main className="bg-slate-50 py-10 text-slate-800">
         <div className="mx-auto max-w-6xl space-y-8 px-5">
-            <section className="rounded-3xl bg-white p-7 shadow-sm">
-                <p className="mb-3 text-sm font-bold text-brand-blue">{c.label}</p>
+            <section className={workshop ? "overflow-hidden rounded-3xl bg-[#123b37] text-[#fff9e6] shadow-sm" : "rounded-3xl bg-white shadow-sm"}>
+              <div className={workshop ? "grid gap-5 bg-[linear-gradient(90deg,rgba(8,42,46,.98),rgba(12,58,60,.68)),url('/advent-printables/winter-village.webp')] bg-cover bg-center p-5 sm:p-8 md:grid-cols-[1fr_165px]" : "p-7"}>
+                <div>
+                <p className={workshop ? "mb-3 text-sm font-bold text-amber-200" : "mb-3 text-sm font-bold text-brand-blue"}>{c.label}</p>
                 <h1 className="text-3xl font-extrabold md:text-5xl">{c.h1}</h1>
                 <p className="mt-5 text-lg leading-8">{c.intro}</p>
-                <nav aria-label={c.label} className="mt-5 flex flex-wrap gap-4">
-                    {items.map(item => <a className="font-semibold text-brand-blue underline" key={item.slug} href={`#${item.slug}`}>{item.name[lang]} · {item.count}</a>)}
-                    {locale === "en" && <a className="font-semibold text-brand-blue underline" href="#christmas-sleigh-100">Gift sleigh · exact 1–100</a>}
-                    {segmented && <a className="font-semibold text-brand-blue underline" href={`#${segmented.id}`}>{segmented.title} · {segmented.count}</a>}
-                </nav>
-                <a href={locale === "es" ? "/advent-printables/christmas-tree-40-es-A4-pack.pdf" : "/ChristmasDottoDot.pdf"} download className="mt-5 inline-block text-sm font-semibold text-brand-blue underline">{c.legacy}</a>
+                {workshop && <div className="mt-5 flex flex-wrap gap-3">
+                    <a href="#christmas-tree-40" className="winter-primary">{locale === "es" ? "Ver los PDF" : "Browse the printable puzzles"} ↓</a>
+                    <a href="#advent-postcard" className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4">{locale === "es" ? "Hacer una postal" : "Make a postcard"} →</a>
+                </div>}
+                </div>
+                {workshop && <a className="hidden self-center rounded-lg bg-white p-2 shadow-xl md:block" href={`/advent-printables/tree-${locale}-A4-puzzle.png`} aria-label={locale === "es" ? "Abrir vista previa" : "Open full Advent print preview"}>
+                    <Image src={`/advent-printables/tree-${locale}-A4-puzzle.png`} alt={locale === "es" ? "Vista del árbol de Adviento para imprimir" : "Printable Advent tree with twenty-four small dot-to-dot ornaments"} width={774} height={1095} unoptimized/>
+                </a>}
+              </div>
+              <nav aria-label={c.label} className={workshop ? "flex flex-wrap gap-x-4 gap-y-3 bg-[#f5e9cb] px-5 py-4 text-sm text-emerald-950 sm:px-8" : "flex flex-wrap gap-4 px-7 pb-7"}>
+                  {items.map(item => <a className="font-semibold underline underline-offset-4" key={item.slug} href={`#${item.slug}`}>{item.name[lang]} · {item.count}</a>)}
+                  {locale === "en" && <a className="font-semibold underline underline-offset-4" href="#christmas-sleigh-100">Gift sleigh · 1–100</a>}
+                  {segmented && <a className="font-semibold underline underline-offset-4" href={`#${segmented.id}`}>{segmented.title} · {segmented.count}</a>}
+                  {locale === "en" && <Link prefetch={false} className="font-semibold underline underline-offset-4" href="/connect-the-dots-for-adults/#alpine-clock-tower">Alpine Clock Tower · 248</Link>}
+                  {workshop && <a className="font-semibold underline underline-offset-4" href="#decorate-tree">{locale === "es" ? "Pasar el árbol" : "Pass the tree"}</a>}
+                  {!workshop && <a href="/ChristmasDottoDot.pdf" download className="text-sm font-semibold text-brand-blue underline">{c.legacy}</a>}
+              </nav>
             </section>
-            {locale === "en" && <nav aria-label="Detailed Christmas puzzles" className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2">
-                <strong>Christmas puzzles for adults</strong>
-                <a className="underline" href="#christmas-ornament-150">150-dot ornament</a>
-                <a className="underline" href="#christmas-candle-window">104-dot candle window in 12 parts</a>
-            </nav>}
             {(locale === "en" || locale === "es") && <section className="winter-collection">
                 <div className="winter-collection-top winter-scene"><div>
                     <small className="winter-date">{locale === "es" ? "1–24 DE DICIEMBRE" : "DECEMBER 1–24"}</small>
@@ -205,13 +215,14 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                     <h3>{locale === "es" ? "Una hoja para el árbol, cuatro para compartir" : "One tree poster, four pages to share"}</h3>
                     <p>{locale === "es" ? "Imprime la primera página para la pared. Las cuatro siguientes tienen seis adornos ampliados cada una. El solucionario sigue el mismo orden." : "Print page 1 for the wall. The next four sheets each have six larger ornaments to pass around. The answer pack follows the same order."}</p>
                     <div className="winter-pack-links">{(["A4","Letter"] as const).map(paper=><div key={paper}><Download lang={locale} paper={paper} source="collection"/><Download lang={locale} paper={paper} source="collection" answer/></div>)}</div>
-                    {locale === "en" && <a className="underline" href="/printables/snowflake-60/">Try the 60-dot snowflake →</a>}
+                    {locale === "en" && <Link prefetch={false} className="underline" href="/printables/snowflake-60/">Try the 60-dot snowflake →</Link>}
                 </div></div>
             </section>}
+            {workshop && <ChristmasKeepsakes lang={locale === "es" ? "es" : "en"}/>}
             {locale === "en" && <ChristmasSleighSheet />}
             {items.map(item => {
                 const base = locale === "es" && item.slug === "christmas-tree-40" ? "/advent-printables/christmas-tree-40-es" : `/printables/${item.slug}/v1/${item.slug}`;
-                return <article id={item.slug} key={item.slug} className="grid scroll-mt-5 gap-7 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-2">
+                return <article id={item.slug} key={item.slug} className="grid scroll-mt-16 gap-7 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-2">
                     <div>
                         <h2 className="text-2xl font-bold">{item.name[lang]}</h2>
                         <a href={`${base}-A4-Puzzle.png`} target="_blank" rel="noreferrer" aria-label={`${c.openPreview}: ${item.name[lang]}`}>
@@ -245,6 +256,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
             </aside>}
             <section className="rounded-3xl bg-white p-7">
                 <p className="leading-7">{c.note}</p>
+                {workshop && <a href={locale === "es" ? "/advent-printables/christmas-tree-40-es-A4-pack.pdf" : "/ChristmasDottoDot.pdf"} download className="mt-3 inline-block text-sm font-semibold text-brand-blue underline">{c.legacy}</a>}
                 <div className="mt-6 space-y-5">{faqs.map(f => <div key={f.q}><h2 className="text-lg font-bold">{f.q}</h2><p className="mt-2 leading-7">{f.a}</p></div>)}</div>
                 <nav className="mt-7 flex flex-wrap gap-5 font-semibold text-brand-blue">
                     <Link className="underline" href={`${prefix}/printable-connect-the-dots/`}>{c.library}</Link>

@@ -1,0 +1,78 @@
+{
+  "count": 248,
+  "segments": [
+    {
+      "name": "tower silhouette",
+      "start": 1,
+      "end": 61,
+      "closed": false
+    },
+    {
+      "name": "roof snow line",
+      "start": 62,
+      "end": 86,
+      "closed": false
+    },
+    {
+      "name": "clock rim",
+      "start": 87,
+      "end": 102,
+      "closed": true
+    },
+    {
+      "name": "clock hands",
+      "start": 103,
+      "end": 107,
+      "closed": false
+    },
+    {
+      "name": "left window",
+      "start": 108,
+      "end": 124,
+      "closed": true
+    },
+    {
+      "name": "right window",
+      "start": 125,
+      "end": 141,
+      "closed": true
+    },
+    {
+      "name": "arched entrance",
+      "start": 142,
+      "end": 163,
+      "closed": false
+    },
+    {
+      "name": "left masonry",
+      "start": 164,
+      "end": 175,
+      "closed": false
+    },
+    {
+      "name": "right masonry",
+      "start": 176,
+      "end": 188,
+      "closed": false
+    },
+    {
+      "name": "front steps",
+      "start": 189,
+      "end": 206,
+      "closed": false
+    },
+    {
+      "name": "left pine",
+      "start": 207,
+      "end": 227,
+      "closed": true
+    },
+    {
+      "name": "right pine",
+      "start": 228,
+      "end": 248,
+      "closed": true
+    }
+  ],
+  "geometrySha256": "1057716b68930d6b3bd86bc5fe65a63a026b3f6b91a33e1c7f9b152bff5b28cb"
+}

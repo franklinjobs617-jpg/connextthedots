@@ -6,6 +6,7 @@ import { sheetLanguageTarget } from "@/lib/original-sheets";
 import { useLocale, useTranslations } from "next-intl";
 import { collectionCopy, collectionHref, collectionLanguage, printableCollections } from "@/lib/printable-collections";
 import { nameTracingLink } from "@/lib/tool-navigation";
+import ChristmasNav from "./advent/ChristmasNav";
 import { Shapes, Twitter, Linkedin, Facebook, Share2 } from "lucide-react";
 
 export default function Footer() {
@@ -19,6 +20,7 @@ export default function Footer() {
   return (
     <footer className="bg-brand-dark text-slate-400 py-16 text-sm border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-6">
+        {pathname === "/" && <ChristmasNav placement="footer" />}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-slate-800 pb-12 mb-8">
           {/* 第一列: 信息与语言选择 */}
           <div>

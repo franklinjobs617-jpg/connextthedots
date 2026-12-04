@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, Brain, Clock, ShieldCheck, ExternalLink } from "lucide-react";
 import PrintableCard from "@/components/PrintableCard";
+import ClockTowerWorksheet from "@/components/ClockTowerWorksheet";
 import AdultNumberedChallenges from "@/components/AdultNumberedChallenges";
 import { adultDiscoverySheetIds } from "@/lib/segmented-sheet-ids";
 import { useAuth } from "@/lib/auth-context";
@@ -376,7 +377,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                 </section>
 
                 {worksheets}
-                {locale === "en" && <AdultNumberedChallenges sheetIds={adultDiscoverySheetIds} />}
+                {locale === "en" && <AdultNumberedChallenges sheetIds={adultDiscoverySheetIds} featured={<ClockTowerWorksheet />} />}
 
                 {/* Existing reference entries remain available after the numbered worksheets. */}
                 <section id={locale === "en" ? "reference-line-art" : "featured-puzzles"} className="py-12 bg-white border-b border-slate-100">
