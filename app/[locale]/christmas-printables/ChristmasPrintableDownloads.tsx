@@ -4,6 +4,7 @@ import ChristmasSleighSheet from "@/components/ChristmasSleighSheet";
 import "@/components/advent/winter.css";
 import Download from "@/components/advent/Download";
 import { calendarUrl } from "@/lib/advent/calendar";
+import RelayLink from "@/components/advent/RelayLink";
 import Image from "next/image";
 import Link from "next/link";
 import ChristmasSegmentedEntry, { getChristmasSegmentedSheet } from "./ChristmasSegmentedEntry";
@@ -192,6 +193,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 <p className="mt-5 text-lg leading-8">{c.intro}</p>
                 {workshop && <div className="mt-5 flex flex-wrap gap-3">
                     <a href={`#${christmasWorkbookAnchor}`} className="winter-primary">{locale === "es" ? "Ver el cuaderno PDF" : "Get the Christmas PDF pack"} ↓</a>
+                    <RelayLink lang={locale} source="collection" className="inline-flex min-h-11 items-center rounded-md border border-amber-200 px-3 font-bold text-amber-100 underline underline-offset-4 hover:bg-[#215649]"/>
                     <a href="#advent-postcard" className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4">{locale === "es" ? "Hacer una postal" : "Make a postcard"} →</a>
                 </div>}
                 </div>

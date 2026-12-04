@@ -5,6 +5,8 @@ import { Check, ChevronDown, LockKeyhole, Star, Link as LinkIcon, RotateCcw } fr
 import { sendGAEvent } from "@next/third-parties/google";
 import { ornaments, type AdventLocale } from "@/lib/advent/calendar";
 import Tree from "./Tree";
+import OrnamentPuzzle from "./OrnamentPuzzle";
+import RelayLink from "./RelayLink";
 
 type Saved = Record<string, number[]>;
 const empty = () => ornaments.map(() => 0);
@@ -128,7 +130,6 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       event("advent_share",{method:"copy",outgoing_wave:outgoingWave});
     } catch {setHint(es?"Copia el enlace de abajo.":"Copy the link below.");event("advent_share",{method:"show_link",outgoing_wave:outgoingWave});}
   }
-  const positions=art.points.map(([a,b])=>[a*3.3+1,b*2.55+4]);
   async function giftTags() {
     setPreparing(true);
     try {
@@ -149,30 +150,10 @@ export default function Calendar({lang}: {lang: AdventLocale}) {
       </div>
       <h2>{done?art[lang]:es?"¿Qué adorno se esconde aquí?":"Which ornament is hiding here?"}</h2>
       <p className="advent-prompt" aria-live="polite">{done?(es?"¡Listo! Tu árbol tiene un adorno más.":"You did it! Find this ornament on your tree."):(es?`Toca el ${step+1} para ${step?"continuar":"empezar"}.`:`Tap ${step+1} to ${step?"keep going":"start"}.`)}</p>
-      <svg className="advent-board" viewBox="0 0 336 263" role="group"
-        onClick={e=>{
-          // Resolve overlapping touch targets to the nearest numbered center.
-          const svg=e.currentTarget, matrix=svg.getScreenCTM();
-          if(!matrix) return;
-          const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-          const distances=positions.map(([x,y])=>Math.hypot(x-point.x,y-point.y));
-          const nearest=Math.min(...distances);
-          if(nearest<=24) connect(distances.indexOf(nearest));
-        }} aria-label={es?"Une los puntos en orden":"Connect the numbered dots in order"}>
-        <defs><pattern id="paper-dots" x="4" y="4" width="14" height="14" patternUnits="userSpaceOnUse"><circle r=".85" cx="2" cy="2" fill="#d4d7c6"/></pattern></defs>
-        <rect width="336" height="263" fill="url(#paper-dots)"/>
-        {done && <polygon points={positions.join(" ")} fill="#ecbd66" stroke="#284e41" strokeWidth="2.8"/>}
-        <polyline points={positions.slice(0,step).join(" ")} fill="none" stroke="#296349" strokeWidth="3" strokeLinejoin="round"/>
-        {positions.map(([x,y],i)=><g key={i} role="button" tabIndex={ready&&!done?0:-1} aria-disabled={!ready||done} aria-label={`${es?"Punto":"Dot"} ${i+1}`}
-          onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();connect(i);}}} className="advent-dot" transform={`translate(${x},${y})`}>
-          <circle r="18" fill="transparent"/>
-          {i===step && <circle r="14.5" fill="#ffe8a6" stroke="#ad7b26" strokeWidth="1.3"/>}
-          <circle r={i===step?10.5:9.3} fill={i<step?"#27624b":"#fffdf4"} stroke="#315948" strokeWidth="1.4"/>
-          <text y=".5" textAnchor="middle" dominantBaseline="central" fill={i<step?"white":"#213e32"} fontSize="12" fontWeight="bold">{i+1}</text>
-        </g>)}
-      </svg>
+      <OrnamentPuzzle lang={lang} points={art.points} step={step} ready={ready} onConnect={connect}/>
       <div className="advent-actions"><button type="button" onClick={share} disabled={!ready}><LinkIcon size={16}/>{done ? (es?"Regalar este reto":"Send this puzzle as a gift") : (es?"Compartir este reto":"Share this challenge")}</button>
       {done && <button className="advent-replay" onClick={()=>{setReplay(0);setHint("");}}><RotateCcw size={15}/>{es?"Repetir":"Replay"}</button>}</div>
+      {done && <p className="relay-after-puzzle"><RelayLink lang={lang} source="daily_complete"/></p>}
       {done && <div className="winter-reward"><strong>{es?"Tus etiquetas de regalo":"Your gift tags"}</strong>
         <p>{es?"Dos etiquetas con tu adorno y un código para regalar el reto.":"Two tags with your ornament and a scan-to-play code for the recipient."}</p>
         <label>{es?"Papel ":"Paper "}<select aria-label={es?"Tamaño de papel":"Tag paper size"} value={paper} onChange={e=>setPaper(e.target.value as "A4"|"Letter")}><option>A4</option><option value="Letter">US Letter</option></select></label>
