@@ -29,6 +29,10 @@ export default function SpanishHundredPage() {
     <h1 className="mt-3 max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">{copy.h1}</h1>
     <p className="mt-5 max-w-3xl text-lg leading-8">Elige un elefante, un globo aerostático o un caballito de mar. Cada ficha tiene exactamente 100 puntos numerados y una solución separada. Descarga el PDF en español, en A4 o Carta, sin crear una cuenta.</p>
     <a href="#hundred-downloads" className="mt-5 inline-flex rounded-lg bg-brand-blue px-5 py-3 font-semibold text-white">Ver dibujos y descargar PDF ↓</a>
+    <p className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+      <Link prefetch={false} href="/es/christmas-printables/#christmas-gingerbread-house" className="font-semibold text-emerald-900 underline">Casa de jengibre de Navidad · une del 1 al 100</Link>
+      <span className="ml-2 text-sm text-slate-700">Ficha y solución en español, en A4 y Carta.</span>
+    </p>
     <SpanishHundredDownloads />
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" aria-labelledby="hundred-print">
       <h2 id="hundred-print" className="text-2xl font-bold">Cómo completar e imprimir las fichas</h2>

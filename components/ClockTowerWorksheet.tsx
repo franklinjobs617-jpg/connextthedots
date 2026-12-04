@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import tower from "@/public/printables/alpine-clock-tower/task.json";
 
@@ -18,6 +19,7 @@ export default function ClockTowerWorksheet() {
         </div>)}
       </div>
       <p className="text-sm leading-6">Print at 100%. Close the ranges marked C. Stop at the last point of each range marked O.</p>
+      <Link prefetch={false} href="/christmas-printables/#christmas-nutcracker" className="mt-3 inline-block font-semibold underline">Try the Christmas Nutcracker puzzle →</Link>
       <details className="mt-3"><summary className="cursor-pointer py-2 font-semibold underline">Preview the solved clock tower</summary>
         <Image src={base+"A4-Solution.png"} alt="Completed Alpine Clock Tower: twelve ranges show the snowy roof, clock face, windows and pines" width={804} height={1137} unoptimized className="mt-2 max-h-[440px] w-auto border border-emerald-900/20"/>
       </details>

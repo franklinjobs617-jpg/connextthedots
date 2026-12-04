@@ -2,7 +2,6 @@
 
 import Script from "next/script";
 import ChristmasPrintableDownloads, { getChristmasFaqs } from "./ChristmasPrintableDownloads";
-import { getChristmasSegmentedSheet } from "./ChristmasSegmentedEntry";
 
 const schemaNames = {
   "en": "Free Christmas Connect-the-Dots Printables",
@@ -51,15 +50,16 @@ const legacyFallbackSchema = {
 export default function ChristmasContent({ locale }: { locale: string }) {
     const approvedLocale = locale === "en" || locale === "es" || locale === "it" ? locale : null;
     const path = locale === "en" ? "/christmas-printables/" : `/${locale}/christmas-printables/`;
-    const segmented = locale === "en" ? getChristmasSegmentedSheet() : undefined;
     const collectionSchema = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         name: approvedLocale ? schemaNames[approvedLocale] : legacyFallbackSchema.schemaName,
         url: `https://connectthedotsprintable.online${path}`,
-        about: segmented?.task?.type === "segmented"
-            ? `Four free Christmas dot-to-dot worksheets: the 40-point tree and presents, the 100-point gift sleigh, the 150-point ornament, and ${segmented.title} with ${segmented.count} points in ${segmented.task.segments.length} separate segments. Each has matching A4 and US Letter puzzle and answer PDFs.`
-            : approvedLocale ? approvedAbout[approvedLocale] : legacyFallbackSchema.schemaAbout,
+        about: locale === "en"
+            ? "Free Christmas dot-to-dot worksheets and a printable workbook with a reindeer, a snowman, an exact 100-dot gingerbread house, a segmented Nutcracker and matching answers in A4 and US Letter."
+            : locale === "es"
+              ? "Cuaderno de unir puntos de Navidad en español con reno, muñeco de nieve, casa de jengibre del 1 al 100 y cascanueces. Incluye soluciones en A4 y Carta."
+              : approvedLocale ? approvedAbout[approvedLocale] : legacyFallbackSchema.schemaAbout,
         inLanguage: locale,
     };
     const faqItems = approvedLocale ? getChristmasFaqs(locale) : legacyFallbackSchema.faqItems;

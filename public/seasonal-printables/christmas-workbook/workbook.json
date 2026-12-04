@@ -1,0 +1,38 @@
+[
+  {
+    "id": "reindeer",
+    "name": {
+      "en": "Christmas Reindeer",
+      "es": "Reno de Navidad"
+    },
+    "count": 32,
+    "segments": 1
+  },
+  {
+    "id": "snowman",
+    "name": {
+      "en": "Snowman with a Scarf",
+      "es": "Muñeco de nieve con bufanda"
+    },
+    "count": 50,
+    "segments": 1
+  },
+  {
+    "id": "gingerbread-house",
+    "name": {
+      "en": "Gingerbread House",
+      "es": "Casa de jengibre"
+    },
+    "count": 100,
+    "segments": 1
+  },
+  {
+    "id": "nutcracker",
+    "name": {
+      "en": "The Nutcracker",
+      "es": "El cascanueces"
+    },
+    "count": 176,
+    "segments": 10
+  }
+]

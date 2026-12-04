@@ -1,4 +1,5 @@
 import ChristmasKeepsakes from "@/components/advent/ChristmasKeepsakes";
+import ChristmasWorkbook, { christmasWorkbookAnchor } from "@/components/advent/ChristmasWorkbook";
 import ChristmasSleighSheet from "@/components/ChristmasSleighSheet";
 import "@/components/advent/winter.css";
 import Download from "@/components/advent/Download";
@@ -160,8 +161,11 @@ const approvedFaqs = {
 // English-copy fallback FAQ for all other locale routes.
 export function getChristmasFaqs(locale: string): FaqItem[] {
     const segmented = locale === "en" ? getChristmasSegmentedSheet() : undefined;
+    if (locale === "es") return approvedFaqs.es.map((faq, index) => index === 0
+        ? { ...faq, a: "El cuaderno reúne el reno, el muñeco de nieve, la casa de jengibre con 100 puntos y el cascanueces por tramos. Está en español, en A4 y Carta, con cuatro dibujos y sus cuatro soluciones. También puedes descargar cada ficha por separado." }
+        : faq);
     if (segmented?.task?.type === "segmented") return approvedFaqs.en.map((faq, index) => {
-        if (index === 0) return { ...faq, a: `Four individual worksheets are available: the 40-point tree and presents, the 100-point gift sleigh, the 150-point ornament, and ${segmented.title} with ${segmented.count} dots in ${segmented.task!.segments.length} separate segments. Each has separate A4 and US Letter puzzle and answer PDFs.` };
+        if (index === 0) return { ...faq, a: "The Christmas workbook contains a reindeer, snowman, exact 100-dot gingerbread house and segmented Nutcracker. The first four pages are puzzles and the final four are matching answers. Download the workbook or an individual puzzle in A4 or US Letter." };
         if (index === 3) return { ...faq, a: `The original tree and ornament have 40 and 150 dots. ${segmented.title} has ${segmented.count} dots in separate numbered ranges: close only C ranges, stop at the end of O ranges, and lift your pen between ranges. Age suitability, difficulty and completion time are not independently rated; physical printing and independent full solving remain NOT TESTED.` };
         return faq;
     });
@@ -187,7 +191,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                 <h1 className="text-3xl font-extrabold md:text-5xl">{c.h1}</h1>
                 <p className="mt-5 text-lg leading-8">{c.intro}</p>
                 {workshop && <div className="mt-5 flex flex-wrap gap-3">
-                    <a href="#christmas-tree-40" className="winter-primary">{locale === "es" ? "Ver los PDF" : "Browse the printable puzzles"} ↓</a>
+                    <a href={`#${christmasWorkbookAnchor}`} className="winter-primary">{locale === "es" ? "Ver el cuaderno PDF" : "Get the Christmas PDF pack"} ↓</a>
                     <a href="#advent-postcard" className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4">{locale === "es" ? "Hacer una postal" : "Make a postcard"} →</a>
                 </div>}
                 </div>
@@ -204,6 +208,7 @@ export default function ChristmasPrintableDownloads({ locale }: { locale: string
                   {!workshop && <a href="/ChristmasDottoDot.pdf" download className="text-sm font-semibold text-brand-blue underline">{c.legacy}</a>}
               </nav>
             </section>
+            {workshop && <ChristmasWorkbook lang={locale === "es" ? "es" : "en"}/>}
             {(locale === "en" || locale === "es") && <section className="winter-collection">
                 <div className="winter-collection-top winter-scene"><div>
                     <small className="winter-date">{locale === "es" ? "1–24 DE DICIEMBRE" : "DECEMBER 1–24"}</small>
