@@ -4,7 +4,7 @@ type Paper = "A4" | "Letter";
 
 export async function exportPostcard(lang: AdventLocale, day: number, paper: Paper) {
   const [{ jsPDF }, { default: makeQR }] = await Promise.all([import("jspdf"), import("qrcode-generator")]);
-  const pdf = new jsPDF({ format: paper.toLowerCase(), orientation: "landscape" });
+  const pdf = new jsPDF({ format: paper.toLowerCase(), orientation: "landscape", compress: true });
   const es = lang === "es";
   const left = (pdf.internal.pageSize.getWidth() - 178) / 2;
   const top = 43;
@@ -69,7 +69,7 @@ export async function exportTree(lang: AdventLocale, count: number, paper: Paper
     ctx.fillStyle = "#f8f6e9";
     ctx.fillRect(0, 0, 960, 960);
     ctx.drawImage(image, 0, 0);
-    const pdf = new jsPDF({ format:paper.toLowerCase() });
+    const pdf = new jsPDF({ format:paper.toLowerCase(), compress: true });
     const mid = pdf.internal.pageSize.getWidth() / 2;
     pdf.setTextColor(24, 65, 53);
     pdf.setFont("times", "bold");
