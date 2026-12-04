@@ -55,7 +55,8 @@ export default async function HundredDotCollectionPage({ params }: Props) {
             <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Connect 1 through 100 in order, then join 100 back to 1. Some interior details are already drawn. Each preview comes from its corresponding PDF.</p>
             <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                 <a className="font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-sleigh-100">Christmas Gift Sleigh · exact 1–100 puzzle and answer</a>
-                <span className="ml-2 text-sm text-slate-700">A seasonal worksheet in A4 and US Letter.</span>
+                <Link prefetch={false} className="mt-2 block font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-gingerbread-house">Gingerbread House · exact 1–100 puzzle and answer</Link>
+                <span className="mt-2 block text-sm text-slate-700">Two seasonal worksheets in A4 and US Letter.</span>
             </p>
             <HundredDotChoices />
             <section aria-labelledby="print-instructions" className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
