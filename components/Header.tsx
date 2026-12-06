@@ -426,7 +426,7 @@ export default function Header() {
         </div>
       </nav>
       {!isMobileMenuOpen && (locale === "en" || locale === "es") &&
-        ["/", "/christmas-printables", "/christmas-dot-to-dot-advent-calendar"].includes(pathname.replace(/(.+)\/$/, "$1")) &&
+        ["/christmas-printables", "/christmas-dot-to-dot-advent-calendar"].includes(pathname.replace(/(.+)\/$/, "$1")) &&
         <ChristmasHeader lang={locale} pathname={pathname} />}
 
       {isMobileMenuOpen && (
