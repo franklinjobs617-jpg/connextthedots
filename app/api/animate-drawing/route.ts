@@ -55,9 +55,14 @@ export async function POST(request: Request) {
     form.set("model", "gpt-image-2.6-flare");
     form.set("output_format", "gif");
     form.set("quality", "low");
-    form.set("frame_count", "4");
-    form.set("frame_duration_ms", "300");
-    form.set("prompt", "Animate one small movement that fits the drawing. Blink if it has visible eyes. Keep the camera, paper, layout, line work and colors fixed. Use a short seamless loop.");
+    form.set("frame_count", "8");
+    form.set("frame_duration_ms", "220");
+    form.set("prompt", [
+        "Choose one clear movement that suits the main subject and reads at thumbnail size.",
+        "Show distinct start, action and end poses. Move the subject across the scene or change its pose substantially.",
+        "Keep its colors, distinctive lines and drawing style recognizable.",
+        "If the subject needs more room, scale it down or extend the paper around it while keeping the background steady.",
+    ].join(" "));
     form.append("image[]", drawing, contentType === "image/png" ? "drawing.png" : "drawing.jpg");
 
     try {

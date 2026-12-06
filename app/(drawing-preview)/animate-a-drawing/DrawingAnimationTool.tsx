@@ -6,8 +6,8 @@ import type { ChangeEvent } from "react";
 
 const sampleDirectory = "/images/animate-drawing-pilot";
 const samples = [
-    { id: "rocket", label: "Rocket sketch", effect: "The rocket’s exhaust flickers." },
-    { id: "smiley", label: "Pixel smiley", effect: "The smiley blinks." },
+    { id: "rocket-liftoff", original: "rocket.png", label: "Rocket liftoff", effect: "The rocket lifts off and grows smaller as it climbs." },
+    { id: "smiley", original: "smiley.png", label: "Pixel smiley", effect: "The smiley blinks." },
 ] as const;
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285548]";
 
@@ -28,7 +28,7 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
     const [playingSample, setPlayingSample] = useState(false);
     const [drawingUrl, setDrawingUrl] = useObjectUrl();
     const [resultUrl, setResult] = useObjectUrl();
-    const samplePng = `${sampleDirectory}/${sample.id}.png`;
+    const samplePng = `${sampleDirectory}/${sample.original}`;
     const sampleGif = `${sampleDirectory}/${sample.id}.gif`;
     const outputUrl = resultUrl || (!drawing ? sampleGif : "");
     const previewUrl = resultUrl || (!drawing ? (
@@ -70,7 +70,7 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
             } else {
                 const sampleImage = await fetch(samplePng);
                 if (!sampleImage.ok) throw new Error("The sample could not be loaded.");
-                input.set("drawing", await sampleImage.blob(), `${sample.id}.png`);
+                input.set("drawing", await sampleImage.blob(), sample.original);
             }
             const response = await fetch("/api/animate-drawing/", {
                 method: "POST",
@@ -147,18 +147,18 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
                         </button>
                     )}
                     {outputUrl && (
-                        <a className={`${buttonClass} border border-[#b3c6ba] bg-white text-[#285548]`} href={outputUrl} download={resultUrl ? "animated-drawing.gif" : `${sample.id}-drawing.gif`}>
+                        <a className={`${buttonClass} border border-[#b3c6ba] bg-white text-[#285548]`} href={outputUrl} download={resultUrl ? "animated-drawing.gif" : `${sample.id}.gif`}>
                             <Download size={16} aria-hidden="true" /> Download GIF
                         </a>
                     )}
                 </div>
-                {!drawing && !resultUrl && <p className="mt-3 text-sm text-[#455953]">{sample.effect} The loop is about one second long.</p>}
+                {!drawing && !resultUrl && <p className="mt-3 text-sm text-[#455953]">{sample.effect}</p>}
             </section>
 
             <section className="rounded-3xl border border-[#d8dcd1] bg-white p-5 sm:p-7">
                 <h2 className="text-xl font-bold">Start with a drawing</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#455953]">
-                    A clear photo or scan with one main subject works best for this short animation.
+                    Use a clear photo or scan with one main subject. The animation may resize or reposition it to make room for movement.
                 </p>
                 {!live && (
                     <p className="mt-3 rounded-xl bg-[#f1f3eb] px-3 py-2 text-sm text-[#455953]">
