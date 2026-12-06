@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Wand2, Brain, Sparkles, ArrowRight, Download, RefreshCw, Loader2, Lock, Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React from "react";
+import ChristmasHeader from "@/components/advent/ChristmasHeader";
 import HomeInvite, { HomeBanner, offerAdvent } from "@/components/advent/HomeInvite";
 import DotGeneratorClient from "@/components/DotGeneratorClient";
 import Image from 'next/image';
@@ -213,7 +214,6 @@ export default function HomeContent() {
             {/* ========================================= */}
             <div id="landing-view" className="transition-opacity duration-300">
 
-                {(locale === "en" || locale === "es") && <HomeBanner lang={locale} />}
                 <section className="hero-bg w-full relative">
                     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 lg:pb-16">
                         <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-10">
@@ -410,6 +410,13 @@ export default function HomeContent() {
                         </div>
                     </div>
                 </section>
+
+                {(locale === "en" || locale === "es") && (
+                    <>
+                        <ChristmasHeader lang={locale} pathname="/" />
+                        <HomeBanner lang={locale} />
+                    </>
+                )}
 
                 <PrintableCollections locale={locale} />
                 <LocalizedHomeGuide locale={locale} />
