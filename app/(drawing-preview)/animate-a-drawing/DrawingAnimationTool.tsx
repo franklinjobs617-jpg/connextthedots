@@ -7,6 +7,12 @@ import type { ChangeEvent } from "react";
 const sampleDirectory = "/images/animate-drawing-pilot";
 const samples = [
     { id: "rocket-liftoff", original: "rocket.png", label: "Rocket liftoff", effect: "The rocket lifts off and grows smaller as it climbs." },
+    {
+        id: "rocket-diagonal",
+        original: "rocket.png",
+        label: "Diagonal flight",
+        effect: "This GIF followed the request “Launch from the lower left and fly up to the right. Let the trail grow and keep the stars still.”",
+    },
     { id: "smiley", original: "smiley.png", label: "Pixel smiley", effect: "The smiley blinks." },
 ] as const;
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285548]";
@@ -19,8 +25,9 @@ function useObjectUrl() {
     return [url, (file: Blob | null) => setUrl(file ? URL.createObjectURL(file) : "")] as const;
 }
 
-export default function DrawingAnimationTool({ live }: { live: boolean }) {
+export default function DrawingAnimationTool({ live, motionLimit }: { live: boolean; motionLimit: number }) {
     const [drawing, setDrawing] = useState<File | null>(null);
+    const [motion, setMotion] = useState("");
     const [accessCode, setAccessCode] = useState("");
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
@@ -72,6 +79,7 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
                 if (!sampleImage.ok) throw new Error("The sample could not be loaded.");
                 input.set("drawing", await sampleImage.blob(), sample.original);
             }
+            input.set("motion", motion.trim());
             const response = await fetch("/api/animate-drawing/", {
                 method: "POST",
                 headers: { Authorization: `Bearer ${accessCode.trim()}` },
@@ -162,7 +170,7 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
                 </p>
                 {!live && (
                     <p className="mt-3 rounded-xl bg-[#f1f3eb] px-3 py-2 text-sm text-[#455953]">
-                        Try the animated samples, or preview your own drawing on this device. GIF generation for new uploads is off in this preview.
+                        Try the animated samples and the motion field below. Creating new GIFs is off in this preview.
                     </p>
                 )}
                 <div className="mt-5 space-y-3 border-t border-[#e8eae3] pt-4">
@@ -178,6 +186,26 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
                         />
                     </label>
                     <p className="text-sm text-[#455953]">PNG or JPG, up to 2 MB. Leave out photos of people, names and contact information.</p>
+                    <div>
+                        <label className="block text-sm font-semibold" htmlFor="drawing-motion">
+                            How should it move? <span className="font-normal text-[#455953]">(optional)</span>
+                        </label>
+                        <textarea
+                            id="drawing-motion"
+                            aria-describedby="drawing-motion-help"
+                            className="mt-2 min-h-24 w-full rounded-xl border border-[#b3c6ba] px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-[#285548]"
+                            rows={3}
+                            maxLength={motionLimit}
+                            value={motion}
+                            disabled={busy}
+                            onChange={(event) => setMotion(event.target.value)}
+                            placeholder="Make the rocket fly up and to the right."
+                            data-clarity-mask="true"
+                        />
+                        <p id="drawing-motion-help" className="mt-1 text-sm text-[#455953]">
+                            Describe the action or what should stay still. Leave it blank to let the tool pick a movement.
+                        </p>
+                    </div>
                     {live ? (
                         <>
                             <label className="block text-sm font-semibold" htmlFor="drawing-access-code">Preview access code</label>
@@ -197,7 +225,7 @@ export default function DrawingAnimationTool({ live }: { live: boolean }) {
                             >
                                 {busy ? "Creating GIF…" : "Animate drawing"}
                             </button>
-                            <p className="text-sm text-[#455953]">Generating sends the artwork to OpenAI for processing.</p>
+                            <p className="text-sm text-[#455953]">Generating sends the artwork and motion description to OpenAI for processing.</p>
                         </>
                     ) : null}
                     <p role="status" aria-live="polite" className="text-sm font-medium text-[#7a3025]">{message || (busy ? "Your drawing is being animated." : "")}</p>

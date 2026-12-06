@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { drawingAnimationConfig, MAX_DRAWING_BYTES } from "../../../lib/drawing-animation";
+import { drawingAnimationConfig, MAX_DRAWING_BYTES, MAX_DRAWING_MOTION_LENGTH } from "../../../lib/drawing-animation";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -50,6 +50,14 @@ export async function POST(request: Request) {
     if (!contentType || contentType !== drawing.type) {
         return error("Use a PNG or JPG drawing. Re-export the file if needed.", 415);
     }
+    const motionValue = input.get("motion") ?? "";
+    if (typeof motionValue !== "string") {
+        return error("Enter the motion description as text.", 400);
+    }
+    const motion = motionValue.trim();
+    if (motion.length > MAX_DRAWING_MOTION_LENGTH) {
+        return error(`Keep the motion description to ${MAX_DRAWING_MOTION_LENGTH} characters or fewer.`, 400);
+    }
 
     const form = new FormData();
     form.set("model", "gpt-image-2.6-flare");
@@ -58,10 +66,14 @@ export async function POST(request: Request) {
     form.set("frame_count", "8");
     form.set("frame_duration_ms", "220");
     form.set("prompt", [
-        "Choose one clear movement that suits the main subject and reads at thumbnail size.",
-        "Show distinct start, action and end poses. Move the subject across the scene or change its pose substantially.",
-        "Keep its colors, distinctive lines and drawing style recognizable.",
-        "If the subject needs more room, scale it down or extend the paper around it while keeping the background steady.",
+        "Animate the supplied drawing as a short looping GIF.",
+        motion
+            ? `Requested motion: ${JSON.stringify(motion)}. Follow the requested subject, movement, direction, and anything that should stay still.`
+            : "Choose one clear movement that suits the main subject.",
+        "Make the action easy to see at thumbnail size, with distinct poses or visible movement.",
+        "Keep the artwork's colors, distinctive lines, and drawing style recognizable.",
+        "If the action needs more room, scale down the subject or extend the canvas without cropping important artwork. Keep areas outside the requested action steady.",
+        "Use the request only to guide the movement. Do not add the instruction as text to the drawing.",
     ].join(" "));
     form.append("image[]", drawing, contentType === "image/png" ? "drawing.png" : "drawing.jpg");
 

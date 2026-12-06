@@ -1,4 +1,5 @@
 export const MAX_DRAWING_BYTES = 2 * 1024 * 1024;
+export const MAX_DRAWING_MOTION_LENGTH = 240;
 
 export function drawingAnimationPreviewAllowed() {
     const environment = process.env.VERCEL_ENV;

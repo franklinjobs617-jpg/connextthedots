@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { drawingAnimationConfig, drawingAnimationPreviewAllowed } from "@/lib/drawing-animation";
+import { drawingAnimationConfig, drawingAnimationPreviewAllowed, MAX_DRAWING_MOTION_LENGTH } from "@/lib/drawing-animation";
 import DrawingAnimationTool from "./DrawingAnimationTool";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default function AnimateADrawingPage() {
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-[#455953] sm:text-lg">
                     Turn a hand-drawn picture or a finished dot-to-dot into a short, looping GIF.
                 </p>
-                <DrawingAnimationTool live={Boolean(drawingAnimationConfig())} />
+                <DrawingAnimationTool live={Boolean(drawingAnimationConfig())} motionLimit={MAX_DRAWING_MOTION_LENGTH} />
                 <div className="mt-8 border-t border-[#d8dcd1] pt-5">
                     <a className="font-semibold text-[#285548] underline decoration-1 underline-offset-4" href="https://connectthedotsprintable.online/connect-the-dots-coloring-pages/">
                         Find a dot-to-dot coloring page to start with
