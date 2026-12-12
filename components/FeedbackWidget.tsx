@@ -314,8 +314,16 @@ export default function FeedbackWidget() {
 
   if (isFeedbackPage) return null;
 
+  // Keep the prompt and form below the downloads on narrow English hub pages.
+  const inlineOnMobile =
+    /^\/(?:en\/)?(?:dot-to-dot-printable|connect-the-dots-for-adults)\/?$/.test(pathname);
+
   return (
-    <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-3">
+    <div
+      className={`fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-3${
+        inlineOnMobile ? " max-md:static max-md:items-center max-md:px-3 max-md:py-6" : ""
+      }`}
+    >
       {showNudge && !isOpen && (
         <div className="w-72 rounded-xl border border-slate-200 bg-white shadow-xl p-3">
           <div className="flex items-start justify-between gap-2">
