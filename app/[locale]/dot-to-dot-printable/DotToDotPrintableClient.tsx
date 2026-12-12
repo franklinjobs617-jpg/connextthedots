@@ -270,6 +270,12 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
                                     Make Your Own ↓
                                 </button>}
                             </div>
+                            {isL1 && <p className="mt-4 text-sm text-slate-300">
+                                Looking for a harder puzzle?{" "}
+                                <Link href="/connect-the-dots-for-adults/#numbered-challenges" className="font-semibold text-white underline underline-offset-4 hover:text-indigo-200">
+                                    Get free dot-to-dot PDFs for adults
+                                </Link>
+                            </p>}
                         </div>
                     </div>
                 </section>

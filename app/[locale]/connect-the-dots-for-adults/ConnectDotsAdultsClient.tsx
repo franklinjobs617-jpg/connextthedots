@@ -218,14 +218,14 @@ const copy: Record<string, LocaleCopy> = {
 
 // Apply only to /connect-the-dots-for-adults/; preserve locale fallback output.
 const englishL1Copy: Partial<LocaleCopy> = {
-    heroBody: "Explore connect-the-dots activities for adults and browse Hard and Extreme themes. Open an entry to inspect its artwork and download options, or make a worksheet from your own image using the homepage upload flow.",
-    ctaFeatured: "Browse numbered worksheets ↓",
+    heroBody: "Choose an original numbered puzzle and download its matching answer PDF. Both files are free in A4 and US Letter, with no account required.",
+    ctaFeatured: "Browse free puzzle and answer PDFs ↓",
     featuredTitle: "Reference line art — not numbered worksheets",
     toolBoxTitle: "Make a puzzle from your own image",
     signInCta: "AI generation: sign in for credits",
     featuredSub: "Mountain and Mandala currently provide reference line art, not playable numbered worksheets. Numbered versions and matching solutions still need repair; do not treat their old catalog ranges as confirmed dot counts.",
     difficultySub: "Compare the numbered sequence, number spacing and outline detail when choosing a worksheet. Difficulty labels describe the intended level, not a measured completion time.",
-    difficultyTable: copy.en.difficultyTable.map(row => ({ ...row, dots: row.level === "Hard" || row.level === "Extreme" ? "Reference art only" : "See worksheet labels", time: "Depends on worksheet" })),
+    difficultyTable: copy.en.difficultyTable.map(row => ({ ...row, dots: row.level === "Extreme" ? "See numbered worksheets above" : "See worksheet labels", time: "Depends on worksheet" })),
     whyItems: copy.en.whyItems.map((item, i) => i === 1 ? { ...item, body: "Choose a numbered worksheet, print it at a comfortable size and work through the sequence at your own pace." } : i === 2 ? { ...item, body: "Open a worksheet detail to preview the image and use its free static downloads. Basic image upload is also available on the homepage without an account." } : item),
     faqItems: copy.en.faqItems.map((item, i) => ({ ...item, a: [
         "An adult dot-to-dot worksheet uses a numbered sequence to form an outline. Detail and number spacing influence the challenge, so start with the worksheet preview.",
@@ -337,15 +337,24 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                 <p className="text-base sm:text-lg text-slate-300 leading-7 mb-4 max-w-xl">
                                     {c.heroBody}
                                 </p>
+                                {locale === "en" && <p className="text-sm text-slate-300 leading-6 mb-4 max-w-xl">
+                                    Try the 177-dot dragonfly for a shorter sequence, or the 248-dot Alpine Clock Tower for more detail.
+                                </p>}
                                 <p className="text-xs text-slate-500 mb-6">{c.lastUpdatedLabel}</p>
                                 {quickDownloads}
                                 <div className="flex flex-wrap gap-3 mb-2">
-                                    <button
-                                        onClick={() => document.getElementById(locale === "en" ? "numbered-challenges" : locale === "fr" ? "fiches-adultes" : "featured-puzzles")?.scrollIntoView({ behavior: "smooth" })}
-                                        className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-full hover:bg-white/20 transition-colors text-sm"
-                                    >
-                                        {c.ctaFeatured}
-                                    </button>
+                                    {locale === "en" ? (
+                                        <a href="#numbered-challenges" className="inline-flex items-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                            {c.ctaFeatured}
+                                        </a>
+                                    ) : (
+                                        <button
+                                            onClick={() => document.getElementById(locale === "fr" ? "fiches-adultes" : "featured-puzzles")?.scrollIntoView({ behavior: "smooth" })}
+                                            className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-full hover:bg-white/20 transition-colors text-sm"
+                                        >
+                                            {c.ctaFeatured}
+                                        </button>
+                                    )}
                                 </div>
                             </div>
 
