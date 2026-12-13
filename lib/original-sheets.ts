@@ -142,6 +142,7 @@ export function sheetSource(item: OriginalSheet) {
 /** A language switch on a new English sheet leads to the selected home page. */
 export function sheetLanguageTarget(pathname: string, locale: string): string {
     const normalized = pathname.replace(/\/$/, "");
+    if (normalized === "/printables/mountain-landscape-120" && locale !== "en") return "/printable-connect-the-dots/";
     if (normalized === "/christmas-dot-to-dot-advent-calendar" && locale !== "en" && locale !== "es") return "/christmas-printables/";
     if (normalized === "/connect-the-dots-1-to-20") return locale === "it" ? pathname : "/";
     if (normalized === "/connect-the-dots-1-to-100" && (locale === "it" || locale === "es")) return pathname;
