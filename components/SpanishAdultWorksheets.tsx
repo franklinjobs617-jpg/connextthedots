@@ -62,7 +62,7 @@ export default function SpanishAdultWorksheets({ featuredItems }: { featuredItem
         </nav>
         <div className="mt-6 grid items-start gap-7 lg:grid-cols-2 lg:gap-12">
           <header className="pb-1 lg:pt-6">
-            <h1 lang="en" className="text-base font-semibold text-slate-700">Connect the Dots for Adults</h1>
+            <h1 className="text-base font-semibold text-slate-700">Búho de 207 puntos para imprimir</h1>
             <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Unir puntos para adultos</h2>
             <p className="mt-4 max-w-lg text-lg leading-8 text-slate-700">Descubre un búho al unir 207 puntos en 10 tramos. Descarga la ficha en español, imprímela y guarda el PDF de la solución para comprobar cada detalle al terminar.</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">

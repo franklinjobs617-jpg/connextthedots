@@ -16,8 +16,7 @@ export default function ItalianAdultWorksheets({ featuredItems }: { featuredItem
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
     <nav aria-label="Percorso" className="text-sm text-brand-blue"><Link href="/it/">Home</Link> / <Link href="/it/printable-connect-the-dots/">Schede da stampare</Link> / Adulti</nav>
     <p className="mt-6 font-semibold text-brand-purple">Unisci i puntini per adulti · PDF in italiano</p>
-    {/* Preserve this existing ranking page's protected H1; local task copy is below. */}
-    <h1 className="mt-3 text-3xl font-extrabold md:text-5xl">Connect the Dots for Adults</h1>
+    <h1 className="mt-3 text-3xl font-extrabold md:text-5xl">Gufo da 207 punti in PDF</h1>
     <p className="mt-5 max-w-3xl text-lg leading-8">Cerchi un disegno dettagliato da completare su carta? Parti dal gufo: 207 punti in 10 segmenti, con scheda e soluzione in italiano. Puoi scegliere il formato, controllare l’anteprima e scaricare gratuitamente senza registrarti.</p>
     <a href="#italian-adult-download" className="mt-5 inline-flex rounded-lg bg-brand-blue px-5 py-3 font-semibold text-white">Scegli il formato e scarica il gufo ↓</a>
     <section id="italian-adult-download" aria-labelledby="italian-adult-heading" className="mt-9 grid items-start gap-6 lg:grid-cols-2">
