@@ -318,12 +318,17 @@ export default function FeedbackWidget() {
   const inlineOnMobile =
     /^\/(?:en\/)?(?:dot-to-dot-printable|connect-the-dots-for-adults|connect-the-dots-1-to-100|printable-connect-the-dots|alphabet-dot-to-dot)\/?$/.test(pathname)
     || /^\/fr\/printable-connect-the-dots\/?$/.test(pathname);
+  // The owl worksheets have controls in both columns. Float only when the
+  // 72rem page has room for the 18rem nudge and its 1.5rem inset in the gutter.
+  const isOwlWorksheet = /^\/(?:es|it)\/connect-the-dots-for-adults\/?$/.test(pathname);
 
   return (
     <div
       data-feedback-widget=""
       className={`fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-3${
-        inlineOnMobile ? " max-md:static max-md:items-center max-md:px-3 max-md:py-6" : ""
+        isOwlWorksheet
+          ? " max-[111rem]:static max-[111rem]:items-center max-[111rem]:px-3 max-[111rem]:py-6"
+          : inlineOnMobile ? " max-md:static max-md:items-center max-md:px-3 max-md:py-6" : ""
       }`}
     >
       {showNudge && !isOpen && (
