@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import HundredDotPack from "@/components/HundredDotPack";
 import worksheets from "@/public/localized-printables/manifest.json";
 import { localizedCopy, localizedLocale } from "@/lib/localized-copy";
 import italianOwlTask from "@/public/localized-printables/it/tufted-owl-study-207/v1/task-contract.json";
@@ -49,13 +50,44 @@ export function WorksheetCard({ sheet, language, initialPaper = "A4", instructio
   </article>;
 }
 
+const frenchHundredSheets: Worksheet[] = [
+  ["elephant", "Éléphant"],
+  ["montgolfiere", "Montgolfière"],
+  ["hippocampe", "Hippocampe"],
+].map(([slug, title]) => ({
+  id: `fr-${slug}-100`,
+  title,
+  count: 100,
+  segments: [],
+  exports: ["A4", "Letter"].flatMap(paper => ["Puzzle", "Solution"].map(kind => {
+    const size = paper === "A4" ? "a4" : "lettre-us";
+    const base = `/exact-hundred/v1/fr/${slug}-100-${size}-${kind === "Puzzle" ? "fiche" : "corrige"}`;
+    return { paper, kind, pdf: `${base}.pdf`, preview: `${base}.png` };
+  })),
+}));
+
+function FrenchHundredDownloads() {
+  return <div lang="fr" className="mx-auto max-w-6xl px-4 sm:px-6">
+    <HundredDotPack language="fr" />
+    <p className="mt-5 max-w-3xl leading-7">Pour une seule fiche, choisissez votre dessin et le format du papier ci-dessous. Imprimez à taille réelle (100 %). Le repère doit mesurer 50 mm.</p>
+    <div className="mt-5 grid items-start gap-5 lg:grid-cols-3">
+      {frenchHundredSheets.map(sheet =>
+        <WorksheetCard key={sheet.id} sheet={sheet} language="fr"
+          instructions="Reliez les points de 1 à 100 dans l’ordre, puis le point 100 au point 1. Certains traits sont déjà dessinés." />
+      )}
+    </div>
+  </div>;
+}
+
 export default function LocalizedWorksheetCards({ locale }: { locale: string }) {
   const language = localizedLocale(locale);
   if (!language) return null;
   const copy = localizedCopy[language];
   const sheets = worksheets.filter(sheet => sheet.locale === language);
   const italianSegmented = (sheet: typeof worksheets[number]) => language === "it" && sheet.id === "tufted-owl-study-207";
-  return <section lang={language} aria-labelledby="localized-worksheets" data-localized-collection className="mx-auto max-w-6xl px-6 py-10">
+  return <>
+  {language === "fr" && <FrenchHundredDownloads />}
+  <section lang={language} aria-labelledby="localized-worksheets" data-localized-collection className="mx-auto max-w-6xl px-6 py-10">
     <h2 id="localized-worksheets" className="text-3xl font-bold">{copy.collectionHeading}</h2>
     <p className="mt-4 max-w-4xl leading-7 text-slate-700">{copy.collectionIntro}</p>
     {language === "it" && <nav aria-label="Scegli la sequenza" className="mt-5 flex flex-wrap gap-3">
@@ -76,5 +108,6 @@ export default function LocalizedWorksheetCards({ locale }: { locale: string }) 
     <p className="mt-6 leading-7 text-slate-700">{copy.print}</p>
     <p className="mt-3 text-sm text-slate-600">{copy.license} <a href={`/${language}/terms/`} className="underline">{copy.terms}</a></p>
     <p className="mt-3 text-sm text-slate-600">{copy.limitation}</p>
-  </section>;
+  </section>
+  </>;
 }

@@ -7,6 +7,7 @@ import PrintableCard from "@/components/PrintableCard";
 import PrintableCollections from "@/components/PrintableCollections";
 import OriginalWorksheetCards from "@/components/OriginalWorksheetCards";
 import AdultNumberedChallenges from "@/components/AdultNumberedChallenges";
+import ExtremePrintable from "@/components/ExtremePrintable";
 import LocalizedWorksheetCards from "@/components/LocalizedWorksheetCards";
 import { useAuth } from "@/lib/auth-context";
 import DotGeneratorClient from "@/components/DotGeneratorClient";
@@ -526,7 +527,15 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                 </section>
 
                 <PrintableCollections locale={locale} />
+                {locale === "en" && (
+                    <p className="mx-auto max-w-6xl px-4 pb-5 sm:px-6">
+                        <a href="#moon-moth-300" className="inline-flex min-h-11 items-center rounded-xl bg-teal-50 px-4 py-2 font-semibold text-teal-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+                            Try a 300-dot adult puzzle · Moon Moth with answer PDF
+                        </a>
+                    </p>
+                )}
                 {locale === "en" && <AdultNumberedChallenges legacyAnchor={false} />}
+                {locale === "en" && <ExtremePrintable />}
                 <LocalizedWorksheetCards locale={locale} />
                 <OriginalWorksheetCards locale={locale} />
 
