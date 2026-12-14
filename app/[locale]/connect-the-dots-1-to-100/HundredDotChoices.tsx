@@ -1,5 +1,6 @@
 "use client";
 
+import ResourceShare from "@/components/ResourceShare";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -41,6 +42,9 @@ export default function HundredDotChoices() {
                     <a href={sheetAsset(item, size, "Puzzle")} download className="block rounded-lg bg-brand-blue px-4 py-3 text-center font-semibold text-white">Download {size} Puzzle PDF</a>
                     <a href={sheetAsset(item, size, "Solution")} download className="block rounded-lg bg-brand-purple px-4 py-3 text-center font-semibold text-white">Download {size} Answer PDF</a>
                 </div>)}
+                <div className="mt-3">
+                    <ResourceShare surface="hundred" sheet={item.id} paper={paper} />
+                </div>
                 <Link href={`/printables/${item.id}/`} className="mt-5 inline-block py-2 text-brand-blue underline">{item.title} worksheet details</Link>
             </article>)}
         </div>

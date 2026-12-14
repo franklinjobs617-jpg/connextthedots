@@ -1,3 +1,4 @@
+import ResourceShare from "@/components/ResourceShare";
 import Image from "next/image";
 
 const stem = "/original-challenges/moon-moth-300/moon-moth-300";
@@ -55,6 +56,7 @@ export default function ExtremePrintable() {
                   >
                     Answer PDF
                   </a>
+                  <ResourceShare surface="moth" paper={paper} />
                 </li>
               );
             })}

@@ -1,5 +1,6 @@
 "use client";
 
+import ResourceShare from "@/components/ResourceShare";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Download, Filter, Sparkles, Star } from "lucide-react";
@@ -521,6 +522,7 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                                     <Sparkles size={16} aria-hidden="true" />
                                     {c.ctaMake}
                                 </button>
+                                {locale === "en" && <ResourceShare surface="printables" />}
                             </div>
                         </div>
                     </div>

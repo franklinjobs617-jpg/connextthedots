@@ -1,5 +1,6 @@
 "use client";
 
+import ResourceShare from "@/components/ResourceShare";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Download, Pencil, Sparkles, Zap } from "lucide-react";
@@ -269,6 +270,7 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
                                     <Sparkles size={16} aria-hidden="true" />
                                     Make Your Own ↓
                                 </button>}
+                                {locale === "en" && <ResourceShare surface="dot" />}
                             </div>
                             {isL1 && <p className="mt-4 text-sm text-slate-300">
                                 Looking for a harder puzzle?{" "}

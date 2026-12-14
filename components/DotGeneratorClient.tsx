@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type RefObject } from "react";
 import { useRouter } from "@/i18n/routing";
 import { offerAdvent } from "@/components/advent/HomeInvite";
 import { jsPDF } from "jspdf";
@@ -10,11 +10,7 @@ import { getGeneratorUi } from "@/lib/generator-ui-copy";
 interface DotGeneratorProps {
   locale: string;
   user?: any;
-}
-
-interface DotGeneratorProps {
-  locale: string;
-  user?: any;
+  sharePdfRef?: RefObject<(() => File) | null>;
 }
 
 // 全局类型声明
@@ -54,19 +50,30 @@ interface State {
 export default function DotGeneratorClient({
   locale,
   user,
+  sharePdfRef,
 }: DotGeneratorProps) {
   const router = useRouter();
   const userRef = useRef(user);
-  const uiRef = useRef(getGeneratorUi(locale));
+  const localeRef = useRef(locale);
+  // Use lossless PNG compression for the sharing-enabled editor only.
+  const compactPdf = useRef(!!sharePdfRef);
+  useEffect(() => { compactPdf.current = !!sharePdfRef; }, [sharePdfRef]);
+  const buildShareFile = useRef<(() => File) | null>(null);
 
-  useEffect(() => { uiRef.current = getGeneratorUi(locale); }, [locale]);
+  // Changing the caller's ref must not initialize a new editor or replace its state.
+  useImperativeHandle(sharePdfRef, () => () => {
+    if (!buildShareFile.current) throw new Error("not_ready");
+    return buildShareFile.current();
+  }, []);
+
+  useEffect(() => { localeRef.current = locale; }, [locale]);
 
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
   useEffect(() => {
-    const ui = () => uiRef.current;
+    const ui = () => getGeneratorUi(localeRef.current);
     // Processing and recovery logic is inherited unchanged.
     const DEFAULT_CONFIG: Config = {
       fontSize: 20,
@@ -757,7 +764,8 @@ export default function DotGeneratorClient({
         console.error("Auto detect runtime error:", e);
       } finally {
         toggleLoader(false);
-        if (userRef.current && state.dots.length > 0) {
+        // In English classroom tools, generating a preview must never publish it.
+        if (localeRef.current !== "en" && userRef.current && state.dots.length > 0) {
           autoSavePuzzle();
         }
       }
@@ -1294,10 +1302,10 @@ export default function DotGeneratorClient({
         setTimeout(() => toast.remove(), 500);
       }, 10000);
     };
-    const dl = async (fmt: "png" | "pdf", event?: Event) => {
-      if (processing) return showTip(ui().waitCurrent);
-      if (!state.originalImage || !drawCanvas || state.dots.length < 2)
-        return showTip(ui().needDots, "error");
+    // Share and download render the same current editor state, including visible hints.
+    const exportSnapshot = () => {
+      if (processing) return "busy";
+      if (!state.originalImage || !drawCanvas || state.dots.length < 2) return "not_ready";
       // Flush pending hint/line-thickness changes before taking the export snapshot.
       if (debounceTimer) {
         clearTimeout(debounceTimer);
@@ -1306,6 +1314,74 @@ export default function DotGeneratorClient({
       }
       redraw();
       if (crowdedLabels) showTip(ui().crowded);
+      return drawCanvas;
+    };
+
+    const hasPremiumPlan = () => String(userRef.current?.plan || "free").toLowerCase() !== "free";
+
+    const worksheetPdf = (canvas: HTMLCanvasElement) => {
+      const isLandscape = canvas.width > canvas.height;
+      const doc = new jsPDF({
+        orientation: isLandscape ? "l" : "p",
+        unit: "mm",
+        format: "a4",
+      });
+      const pdfW = doc.internal.pageSize.getWidth();
+      const pdfH = doc.internal.pageSize.getHeight();
+      const ratio = Math.min(
+        pdfW / canvas.width,
+        pdfH / canvas.height
+      );
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+
+      doc.addImage(
+        canvas.toDataURL("image/png"),
+        "PNG",
+        (pdfW - w) / 2,
+        (pdfH - h) / 2,
+        w,
+        h,
+        undefined,
+        compactPdf.current ? "FAST" : "NONE"
+      );
+
+      // 非 Premium 用户强制加水印
+      if (!hasPremiumPlan()) {
+        doc.setFontSize(20);
+        doc.setTextColor(150, 150, 150);
+        doc.text(
+          "Created by ConnectTheDotsPrintable.online",
+          pdfW / 2,
+          pdfH - 5,
+          { align: "center" }
+        );
+      }
+      return doc;
+    };
+
+    // Called only by an explicit file-share tap. Keep it synchronous for Web Share.
+    // No gallery write, download, source file, or cached PDF.
+    buildShareFile.current = () => {
+      let failure = "pdf_failed";
+      try {
+        const canvas = exportSnapshot();
+        if (typeof canvas === "string") {
+          failure = canvas;
+        } else if (ctx && canvas.width && canvas.height) {
+          const pdf = worksheetPdf(canvas).output("blob");
+          if (pdf?.size) return new File([pdf], "connect-dots.pdf", { type: "application/pdf" });
+        }
+      } catch {
+        // Never forward image or encoder error details to the sharing UI.
+      }
+      throw new Error(failure);
+    };
+
+    const dl = async (fmt: "png" | "pdf", event?: Event) => {
+      const canvas = exportSnapshot();
+      if (canvas === "busy") return showTip(ui().waitCurrent);
+      if (canvas === "not_ready") return showTip(ui().needDots, "error");
 
       const activeBtn = event?.currentTarget as HTMLButtonElement | null;
       const originalText = activeBtn ? activeBtn.innerHTML : "";
@@ -1329,26 +1405,21 @@ export default function DotGeneratorClient({
       });
 
       try {
-        const currentUser = userRef.current;
-        const isPremium =
-          currentUser &&
-          String(currentUser.plan || "free").toLowerCase() !== "free";
-
         if (fmt === "png") {
           await new Promise<void>((resolve, reject) => {
             // ★ 核心逻辑：离屏渲染加水印
-            let exportCanvas = drawCanvas;
+            let exportCanvas = canvas;
 
             // 如果不是付费会员，克隆一个 Canvas 打水印
-            if (!isPremium) {
+            if (!hasPremiumPlan()) {
               exportCanvas = document.createElement("canvas");
-              exportCanvas.width = drawCanvas.width;
-              exportCanvas.height = drawCanvas.height;
+              exportCanvas.width = canvas.width;
+              exportCanvas.height = canvas.height;
               const exportCtx = exportCanvas.getContext("2d");
 
               if (exportCtx) {
                 // 1. 把原画板的内容复制过来
-                exportCtx.drawImage(drawCanvas, 0, 0);
+                exportCtx.drawImage(canvas, 0, 0);
 
                 // 2. 设置水印字体样式 (根据图片宽度自适应大小)
                 const fontSize = Math.max(16, exportCanvas.width * 0.025);
@@ -1388,43 +1459,7 @@ export default function DotGeneratorClient({
             }, "image/png");
           });
         } else if (fmt === "pdf") {
-          // PDF 逻辑保持不变
-          const isLandscape = drawCanvas!.width > drawCanvas!.height;
-          const doc = new jsPDF({
-            orientation: isLandscape ? "l" : "p",
-            unit: "mm",
-            format: "a4",
-          });
-          const pdfW = doc.internal.pageSize.getWidth();
-          const pdfH = doc.internal.pageSize.getHeight();
-          const ratio = Math.min(
-            pdfW / drawCanvas!.width,
-            pdfH / drawCanvas!.height
-          );
-          const w = drawCanvas!.width * ratio;
-          const h = drawCanvas!.height * ratio;
-
-          doc.addImage(
-            drawCanvas!.toDataURL("image/png"),
-            "PNG",
-            (pdfW - w) / 2,
-            (pdfH - h) / 2,
-            w,
-            h
-          );
-
-          // 非 Premium 用户强制加水印
-          if (!isPremium) {
-            doc.setFontSize(20);
-            doc.setTextColor(150, 150, 150);
-            doc.text(
-              "Created by ConnectTheDotsPrintable.online",
-              pdfW / 2,
-              pdfH - 5,
-              { align: "center" }
-            );
-          }
-
+          const doc = worksheetPdf(canvas);
           await doc.save("connect-dots.pdf", { returnPromise: true });
         }
 
@@ -1984,6 +2019,7 @@ export default function DotGeneratorClient({
 
     init();
     return () => {
+      buildShareFile.current = null;
       operationId++;
       finishUpload("processing_cancelled");
     };
