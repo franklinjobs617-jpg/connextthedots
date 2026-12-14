@@ -21,7 +21,7 @@ export default function AdultNumberedChallenges({ legacyAnchor = true, sheetIds 
             <Image src={sheetAsset(sheet, "A4", "Puzzle", "png")} alt={`${sheet.title}: ${sheet.count} numbered dots in ${sheet.task?.type === "segmented" ? sheet.task.segments.length : 1} segments, A4 puzzle preview`} width={794} height={1123} unoptimized className="h-80 w-full object-contain sm:h-96" />
           </a>
           <div className="p-5 sm:p-6">
-            <h3 className="text-xl font-bold text-slate-900"><a href={`/printables/${sheet.id}/`} className="text-brand-blue underline">{sheet.title} — {sheet.count} dots, {sheet.task?.type === "segmented" ? sheet.task.segments.length : 1} segments</a></h3>
+            <h3 id={expanded ? sheet.id : undefined} className="scroll-mt-24 text-xl font-bold text-slate-900"><a href={`/printables/${sheet.id}/`} className="text-brand-blue underline">{sheet.title} — {sheet.count} dots, {sheet.task?.type === "segmented" ? sheet.task.segments.length : 1} segments</a></h3>
             <p className="mt-3 text-sm leading-6 text-slate-600">{sheet.description}</p>
             <a href={`/printables/${sheet.id}/`} className="mt-3 inline-block text-sm font-semibold text-brand-blue underline">Preview, range rules &amp; details</a>
             <ul className="mt-4 space-y-3 border-t border-slate-100 pt-4" aria-label={`${sheet.title} PDF downloads`}>

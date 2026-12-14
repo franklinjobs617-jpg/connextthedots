@@ -296,6 +296,32 @@ function buildJsonLd(locale: string, items: PrintableItem[]) {
     };
 }
 
+const puzzleShortcuts = [
+    { title: "Dragonfly", dots: 177, ranges: 12, href: "#dragonfly-water-lily" },
+    { title: "Clock Tower", dots: 248, ranges: 12, href: "#alpine-clock-tower" },
+    { title: "Moon Moth", dots: 300, ranges: 19, href: "/printable-connect-the-dots/#moon-moth-title" },
+] as const;
+
+function PuzzleShortcuts() {
+    return (
+        <div role="group" aria-label="Jump to puzzle and answer PDFs by dot count" className="mb-2 grid max-w-xl grid-cols-3 gap-1.5 sm:mb-4 sm:gap-3">
+            {puzzleShortcuts.map(({ title, dots, ranges, href }) => (
+                <a key={href} href={href}
+                    onClick={() => {
+                        try {
+                            window.gtag?.("event", "adult_puzzle_select", { dot_count: dots });
+                        } catch { /* Tracking must never block a jump. */ }
+                    }}
+                    className="rounded-xl border border-slate-600 bg-slate-800 px-1 py-1.5 text-center text-xs leading-4 text-slate-300 sm:py-2 sm:leading-5 hover:border-sky-300 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:text-sm">
+                    <strong className="block text-sm text-white sm:text-base">{dots} dots</strong>
+                    <span className="block font-semibold text-sky-200 underline underline-offset-2">{title}</span>
+                    {ranges} ranges
+                </a>
+            ))}
+        </div>
+    );
+}
+
 export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDownloads, worksheets }: Props) {
     const c = getCopy(locale);
     const { user, login, isLoggingIn } = useAuth();
@@ -338,9 +364,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                 <p className="text-base sm:text-lg text-slate-300 leading-7 mb-4 max-w-xl">
                                     {c.heroBody}
                                 </p>
-                                {locale === "en" && <p className="text-sm text-slate-300 leading-6 mb-4 max-w-xl">
-                                    Try the 177-dot dragonfly for a shorter sequence, or the 248-dot Alpine Clock Tower for more detail.
-                                </p>}
+                                {locale === "en" && <PuzzleShortcuts />}
                                 <p className="text-xs text-slate-500 mb-6">{c.lastUpdatedLabel}</p>
                                 {quickDownloads}
                                 <div className="flex flex-wrap gap-3 mb-2">
