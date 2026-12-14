@@ -1,4 +1,5 @@
 "use client";
+import ResourceShare from "@/components/ResourceShare";
 import { useState, useEffect } from 'react';
 import { Wand2, Brain, Sparkles, ArrowRight, Download, RefreshCw, Loader2, Lock, Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -21,6 +22,7 @@ export default function HomeContent() {
     const { user, login, isLoggingIn } = useAuth();
     const locale = useLocale();
     const generatorUi = getGeneratorUi(locale);
+    const sharePdfRef = React.useRef<(() => File) | null>(null);
     const [activeTab, setActiveTab] = useState("upload")
     const tHero = useTranslations("hero");
     const tHowToGuide = useTranslations("howToGuide");
@@ -371,6 +373,9 @@ export default function HomeContent() {
 
                                     </div>
                                 </div>
+                                {locale === "en" && <div className="mt-3 flex w-full max-w-lg justify-center">
+                                    <ResourceShare surface="home" />
+                                </div>}
                             </div>
 
                             {/* Right Column (Slider) */}
@@ -1479,6 +1484,9 @@ export default function HomeContent() {
                             </div>
                             <span className="text-sm">{tEditor("uploadNew")}</span>
                         </button>
+                        {locale === "en" && <div className="ml-auto pl-3">
+                            <ResourceShare surface="editor" sharePdfRef={sharePdfRef} />
+                        </div>}
                     </div>
 
                     <div className="flex justify-end items-center gap-3">
@@ -1937,7 +1945,7 @@ export default function HomeContent() {
 
             {/* Logic Component for Client Side Interactivity */}
             {(locale === "en" || locale === "es") && <HomeInvite lang={locale} />}
-            <DotGeneratorClient locale={locale} user={user} />
+            <DotGeneratorClient locale={locale} user={user} sharePdfRef={locale === "en" ? sharePdfRef : undefined} />
         </main>
     );
 }

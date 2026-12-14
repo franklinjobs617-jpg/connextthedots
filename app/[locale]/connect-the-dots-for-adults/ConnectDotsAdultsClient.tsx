@@ -1,5 +1,6 @@
 "use client";
 
+import ResourceShare from "@/components/ResourceShare";
 import Link from "next/link";
 import { ChevronRight, Brain, Clock, ShieldCheck, ExternalLink } from "lucide-react";
 import PrintableCard from "@/components/PrintableCard";
@@ -355,6 +356,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                             {c.ctaFeatured}
                                         </button>
                                     )}
+                                    {locale === "en" && <ResourceShare surface="adult" />}
                                 </div>
                             </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { footerShare, sharePage } from "@/lib/resource-share";
 import { Link, usePathname } from "@/i18n/routing";
 import { sheetLanguageTarget } from "@/lib/original-sheets";
 
@@ -16,6 +17,7 @@ export default function Footer() {
   const nameTracing = nameTracingLink(locale);
   const collections = collectionCopy(locale);
   const pathname = usePathname(); // 获取当前纯净路径（不含语言前缀）
+  const pageToShare = sharePage(pathname, locale);
 
   return (
     <footer className="bg-brand-dark text-slate-400 py-16 text-sm border-t border-slate-800">
@@ -172,7 +174,7 @@ export default function Footer() {
           id="social-share-links"
         >
           <Link
-            href="https://twitter.com"
+            {...footerShare(pageToShare, "twitter", "https://twitter.com")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-white font-semibold px-4 py-2 rounded-md transition-opacity duration-200 hover:opacity-90 bg-[#1DA1F2]"
@@ -181,7 +183,7 @@ export default function Footer() {
             <span className="ml-2">Twitter</span>
           </Link>
           <Link
-            href="https://www.linkedin.com"
+            {...footerShare(pageToShare, "linkedin", "https://www.linkedin.com")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-white font-semibold px-4 py-2 rounded-md transition-opacity duration-200 hover:opacity-90 bg-[#0A66C2]"
@@ -190,7 +192,7 @@ export default function Footer() {
             <span className="ml-2">LinkedIn</span>
           </Link>
           <Link
-            href="https://www.facebook.com"
+            {...footerShare(pageToShare, "facebook", "https://www.facebook.com")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-white font-semibold px-4 py-2 rounded-md transition-opacity duration-200 hover:opacity-90 bg-[#1877F2]"
@@ -199,7 +201,7 @@ export default function Footer() {
             <span className="ml-2">Facebook</span>
           </Link>
           <Link
-            href="https://www.reddit.com"
+            {...footerShare(pageToShare, "reddit", "https://www.reddit.com")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center text-white font-semibold px-4 py-2 rounded-md transition-opacity duration-200 hover:opacity-90 bg-[#FF4500]"
