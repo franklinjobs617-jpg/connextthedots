@@ -66,9 +66,10 @@ export function recordShare(surface: ShareSurface, target: Target,
     const ga = (window as Window & { gtag?: (cmd: "event", name: string, data: object) => void }).gtag;
     const event = method === "classroom" ? "classroom_share_handoff"
       : method === "pdf" ? "resource_pdf_" + result : "resource_share_" + result;
+    const customPdf = method === "pdf" || method === "attachment";
     ga?.("event", event, {
-      method, share_surface: surface, content_type: method === "pdf" || method === "attachment" ? "custom_pdf" : target.kind,
-      item_id: method === "pdf" || method === "attachment" ? "custom" : target.id, paper_size: target.size,
+      method, share_surface: surface, content_type: customPdf ? "custom_pdf" : target.kind,
+      item_id: customPdf ? "custom" : target.id, paper_size: customPdf ? "A4" : target.size,
     });
   } catch { /* Analytics is optional. */ }
 }

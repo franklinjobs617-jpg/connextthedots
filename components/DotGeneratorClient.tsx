@@ -54,7 +54,7 @@ export default function DotGeneratorClient({
 }: DotGeneratorProps) {
   const router = useRouter();
   const userRef = useRef(user);
-  const uiRef = useRef(getGeneratorUi(locale));
+  const localeRef = useRef(locale);
   // Use lossless PNG compression for the sharing-enabled editor only.
   const compactPdf = useRef(!!sharePdfRef);
   useEffect(() => { compactPdf.current = !!sharePdfRef; }, [sharePdfRef]);
@@ -66,14 +66,14 @@ export default function DotGeneratorClient({
     return buildShareFile.current();
   }, []);
 
-  useEffect(() => { uiRef.current = getGeneratorUi(locale); }, [locale]);
+  useEffect(() => { localeRef.current = locale; }, [locale]);
 
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
   useEffect(() => {
-    const ui = () => uiRef.current;
+    const ui = () => getGeneratorUi(localeRef.current);
     // Processing and recovery logic is inherited unchanged.
     const DEFAULT_CONFIG: Config = {
       fontSize: 20,
@@ -764,7 +764,8 @@ export default function DotGeneratorClient({
         console.error("Auto detect runtime error:", e);
       } finally {
         toggleLoader(false);
-        if (userRef.current && state.dots.length > 0) {
+        // In English classroom tools, generating a preview must never publish it.
+        if (localeRef.current !== "en" && userRef.current && state.dots.length > 0) {
           autoSavePuzzle();
         }
       }

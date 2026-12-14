@@ -68,8 +68,17 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
 
   useEffect(() => {
     const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
+    if (typeof node.showModal === "function") {
+      node.showModal();
+      return () => node.close();
+    }
+    // Keep links and manual copying usable in embedded browsers without dialog.
+    node.setAttribute("open", "");
+    node.style.display = "block";
+    node.style.zIndex = "1000";
+    node.style.maxHeight = "90vh";
+    node.querySelector("button")?.focus();
+    return () => node.removeAttribute("open");
   }, []);
 
   useEffect(() => {
@@ -88,7 +97,7 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
   }, [busy, status]);
 
   function close() {
-    dialog.current?.close();
+    dialog.current?.close?.();
     dismiss();
   }
 
@@ -138,7 +147,6 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
       code.addData(url);
       code.make();
       setQr(code.createDataURL(6, 24));
-      log("qr", "shown");
     } catch {
       log("qr", "failed");
       report("QR unavailable. Copy the link instead.");
@@ -157,6 +165,12 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
   }
 
   return <dialog ref={dialog} aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}
+    onKeyDown={event => {
+      if (event.key === "Escape" && typeof event.currentTarget.showModal !== "function") {
+        event.preventDefault();
+        close();
+      }
+    }}
     onClick={event => { if (event.target === dialog.current) close(); }}
     className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 text-left text-slate-900 shadow-2xl backdrop:bg-slate-950/55">
     <div className="p-4 sm:p-6">
@@ -202,7 +216,10 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
         <a href={shareHref("classroom", target)} target="_blank" rel="noopener noreferrer"
           className={action + " grow bg-teal-800 text-white hover:bg-teal-900"}
           onClick={() => { log("classroom", "handoff"); report("Finish in Google Classroom. If it didn’t open, copy the link."); }}>
-          Google Classroom <ArrowUpRight size={16} aria-hidden />
+          <span className="text-center">{kind === "worksheet" ? "Send puzzle to Google Classroom" :
+            kind === "generator" ? "Send blank generator to Google Classroom" :
+            "Send collection with answers to Google Classroom"}</span>
+          <ArrowUpRight size={16} className="shrink-0" aria-hidden />
         </a>
         <button type="button" disabled={busy} className={secondary + " grow"} onClick={toggleQr} aria-expanded={!!qr}>
           <QrCode size={17} aria-hidden />{qr ? "Hide QR" : "QR code"}
@@ -215,12 +232,14 @@ function SharePanel({ surface, paper = "A4", sheet = "", sharePdfRef, dismiss }:
       {qr && <figure ref={codeBox} tabIndex={-1} className="rounded-xl text-center text-sm font-semibold outline-indigo-300">
         {/* Generated locally. Never send the link to a QR service. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt={`QR code for ${title}`} width={224} height={224} className="mx-auto aspect-square h-auto w-56 max-w-full" src={qr} />
+        <img alt={`QR code for ${title}`} width={224} height={224} className="mx-auto aspect-square h-auto w-56 max-w-full" src={qr}
+          onLoad={() => log("qr", "shown")}
+          onError={() => { setQr(""); log("qr", "failed"); report("QR unavailable. Copy the link instead."); }} />
         <figcaption>{title}</figcaption>
       </figure>}
       {kind === "generator" && !editor && <details className="mt-2 rounded-xl border border-slate-200 px-3">
         <summary className="cursor-pointer py-3 text-sm font-semibold text-slate-800">Instructions for students</summary>
-        <p className="pb-3 text-sm leading-5 text-slate-700">Start with a sample or a simple outline. Check the numbered dots in the preview. Choose Download PDF, then attach the saved file to your assignment in Classroom.</p>
+        <p className="pb-3 text-sm leading-5 text-slate-700">Try a sample or use a simple outline without names or personal photos. Check the numbered dots. Choose Download PDF, then attach the saved file to your assignment in Classroom.</p>
       </details>}
       <p className="mt-2 text-xs leading-5 text-slate-600">Google Classroom opens in a new tab. Choose a class and confirm there.</p>
     </div>
