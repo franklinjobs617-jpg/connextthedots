@@ -47,6 +47,16 @@ interface State {
   pendingFile: File | null;
 }
 
+const creditPrompt: Record<string, [string, string]> = {
+  en: ["Prefer a PDF without the website credit?", "Compare plans"],
+  es: ["¿Prefieres un PDF sin la mención del sitio web?", "Comparar planes"],
+  fr: ["Vous préférez un PDF sans le nom du site ?", "Comparer les offres"],
+  it: ["Preferisci un PDF senza il nome del sito?", "Confronta i piani"],
+  pt: ["Prefere um PDF sem o nome do site?", "Comparar planos"],
+  de: ["Lieber ein PDF ohne den Namen der Website?", "Tarife vergleichen"],
+  nl: ["Liever een pdf zonder de naam van de website?", "Abonnementen vergelijken"],
+};
+
 export default function DotGeneratorClient({
   locale,
   user,
@@ -1267,6 +1277,7 @@ export default function DotGeneratorClient({
       const currentUser = userRef.current;
       if (String(currentUser?.plan || "free").toLowerCase() !== "free") return; // 付费用户不打扰
 
+      const [question, action] = creditPrompt[localeRef.current] ?? creditPrompt.en;
       const existingTip = document.getElementById("upsell-toast");
       if (existingTip) existingTip.remove();
 
@@ -1283,9 +1294,9 @@ export default function DotGeneratorClient({
                 <button id="close-toast" class="text-slate-400 hover:text-white"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <p class="text-sm text-slate-300 mb-4">
-                Want to remove the watermark and unlock extreme difficulty puzzles?
+                ${question}
             </p>
-            <a href="/pricing" class="bg-brand-blue text-center text-white font-bold py-2 rounded-lg hover:bg-indigo-600 transition">Upgrade to Premium</a>
+            <a href="/pricing" class="bg-brand-blue text-center text-white font-bold py-2 rounded-lg hover:bg-indigo-600 transition">${action}</a>
         `;
 
       document.body.appendChild(toast);
@@ -1346,7 +1357,7 @@ export default function DotGeneratorClient({
         compactPdf.current ? "FAST" : "NONE"
       );
 
-      // 非 Premium 用户强制加水印
+      // 免费 PDF 保留网站页脚署名
       if (!hasPremiumPlan()) {
         doc.setFontSize(20);
         doc.setTextColor(150, 150, 150);

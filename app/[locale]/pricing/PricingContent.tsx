@@ -50,7 +50,7 @@ const SUBSCRIPTION_PLANS: Record<BillingCycle, Plan[]> = {
             cadence: "month",
             desc: "A steady monthly allowance for personal projects.",
             credits: "100 credits / month",
-            features: ["Monthly credit refill", "Watermark-free PDFs", "Cancel anytime"],
+            features: ["Monthly credit refill", "Generated PDFs without the website credit", "Cancel anytime"],
         },
         {
             type: "content_creator_pro_monthly",
@@ -73,7 +73,7 @@ const SUBSCRIPTION_PLANS: Record<BillingCycle, Plan[]> = {
             desc: "The hobbyist plan with a lower yearly rate.",
             credits: "100 credits / month",
             badge: "Save annually",
-            features: ["Monthly credit refill", "Yearly billing", "Watermark-free PDFs"],
+            features: ["Monthly credit refill", "Yearly billing", "Generated PDFs without the website credit"],
         },
         {
             type: "content_creator_pro_yearly",
