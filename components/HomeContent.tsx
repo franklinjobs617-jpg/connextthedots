@@ -1489,10 +1489,11 @@ export default function HomeContent() {
                         </div>}
                     </div>
 
-                    <div className="flex justify-end items-center gap-3">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end sm:items-center sm:gap-3">
                         <button
                             id="mobile-download-png-btn"
-                            className="px-4 py-4 bg-white border border-brand-blue text-brand-blue hover:bg-indigo-50 rounded-xl font-bold shadow-sm transition-all flex items-center gap-2 text-sm"
+                            aria-label={tEditor("downloadImage") + " (PNG)"}
+                            className="min-w-0 justify-center px-2 sm:px-4 py-4 bg-white border border-brand-blue text-brand-blue hover:bg-indigo-50 rounded-xl font-bold shadow-sm transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                         >
                             <svg
                                 viewBox="0 0 1024 1024"
@@ -1506,7 +1507,7 @@ export default function HomeContent() {
                                     fill="#4F46E5"
                                 />
                             </svg>
-                            <span className="inline">{tEditor("downloadImage")}</span>
+                            <span className="sm:hidden">PNG</span><span className="hidden sm:inline">{tEditor("downloadImage")}</span>
                         </button>
 
                         <div className="relative group">
@@ -1515,7 +1516,8 @@ export default function HomeContent() {
                             </span>
                             <button
                                 id="mobile-download-pdf-btn"
-                                className="px-5 py-4 bg-brand-blue text-white rounded-xl font-bold shadow-md hover:bg-indigo-700 transition-all flex items-center gap-2 text-sm relative overflow-hidden"
+                                aria-label={tEditor("downloadPdf")}
+                                className="w-full h-full justify-center disabled:opacity-50 px-2 sm:px-5 py-4 bg-brand-blue text-white rounded-xl font-bold shadow-md hover:bg-indigo-700 transition-all flex items-center gap-2 text-sm relative overflow-hidden"
                             >
                                 <div className="absolute top-0 -left-[100%] w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 group-hover:animate-shine"></div>
                                 <svg
@@ -1534,7 +1536,7 @@ export default function HomeContent() {
                                         fill="#fff"
                                     ></path>
                                 </svg>
-                                <span>{tEditor("downloadPdf")}</span>
+                                <span className="sm:hidden">PDF</span><span className="hidden sm:inline">{tEditor("downloadPdf")}</span>
                             </button>
                         </div>
                     </div>

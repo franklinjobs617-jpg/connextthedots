@@ -84,6 +84,7 @@ button {
   width: auto;
 }
 /* A fixed feedback panel can cover the editor's settings and export controls. */
+body:has(#generator-workflow-status) [data-feedback-widget],
 body:has(#editor-view:not(.hidden)) [data-feedback-widget] {
   display: none;
 }

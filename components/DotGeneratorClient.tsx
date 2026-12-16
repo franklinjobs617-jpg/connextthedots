@@ -84,7 +84,21 @@ export default function DotGeneratorClient({
 
   useEffect(() => {
     const ui = () => getGeneratorUi(localeRef.current);
-    // Processing and recovery logic is inherited unchanged.
+    const recoveryCopy = () => {
+      const copy: Record<string, [string, string]> = {
+        en: ["Try on this device without removing the background", "No clear outline. Tap to add at least two dots, or choose another picture."],
+        de: ["Auf diesem Gerät ohne Hintergrundentfernung versuchen", "Keine klare Kontur. Tippe, um mindestens zwei Punkte zu setzen, oder wähle ein anderes Bild."],
+        es: ["Probar en este dispositivo sin quitar el fondo", "No se distingue el contorno. Toca para añadir al menos dos puntos o elige otra imagen."],
+        fr: ["Essayer sur cet appareil en gardant le fond", "Contour indistinct. Touchez l’image pour ajouter au moins deux points ou choisissez une autre image."],
+        it: ["Prova su questo dispositivo senza rimuovere lo sfondo", "Contorno non chiaro. Tocca per aggiungere almeno due punti o scegli un’altra immagine."],
+        pt: ["Tentar neste dispositivo sem remover o fundo", "Contorno indefinido. Toque para adicionar pelo menos dois pontos ou escolha outra imagem."],
+        nl: ["Op dit apparaat proberen met de achtergrond", "Geen duidelijke omtrek. Tik om minstens twee punten toe te voegen of kies een andere afbeelding."],
+      };
+      return copy[localeRef.current] ?? copy.en;
+    };
+    let localOnly = false;
+    let photoController: AbortController | null = null;
+    let detectionTimer: ReturnType<typeof setTimeout> | undefined;
     const DEFAULT_CONFIG: Config = {
       fontSize: 20,
       dotRadius: 6,
@@ -134,6 +148,8 @@ export default function DotGeneratorClient({
     type InputSource = "upload" | "sample";
     type ProcessingAttempt = {
       started: number;
+      photoStep?: "request" | "response" | "sketch";
+      failure?: "service" | "timeout" | "network";
       stage: "dependency" | "decode" | "photo" | "detect" | "no_outline";
     };
     let uploadNumber = 0;
@@ -146,11 +162,13 @@ export default function DotGeneratorClient({
     };
     const finishUpload = (result: "preview_ready" | "processing_error" | "processing_cancelled") => {
       if (!pendingUpload) return;
-      const { started, stage } = pendingUpload;
+      const { started, stage, photoStep, failure } = pendingUpload;
       pendingUpload = null;
       trackEvent(`generator_${result}`, {
         ...currentUpload,
         processing_stage: stage,
+        processing_mode: localOnly ? "local_retry" : "standard",
+        ...(stage === "photo" && { photo_step: photoStep, photo_failure: failure ?? "processing" }),
         elapsed_bucket: elapsedBucket(started),
       });
     };
@@ -250,7 +268,7 @@ export default function DotGeneratorClient({
     };
 
     const clearWorkflowError = () => getEl("generator-workflow-status")?.remove();
-    const showWorkflowError = (message: string, retry: () => void) => {
+    const showWorkflowError = (message: string, retry: () => void, local?: () => void) => {
       clearWorkflowError();
       const panel = document.createElement("div");
       panel.id = "generator-workflow-status";
@@ -263,16 +281,32 @@ export default function DotGeneratorClient({
       button.textContent = ui().retry;
       button.className = "mt-3 rounded-lg bg-slate-900 px-4 py-2 font-bold text-white";
       button.addEventListener("click", retry);
-      panel.append(text, button);
+      panel.append(text);
+      if (local) {
+        const fallback = document.createElement("button");
+        fallback.type = "button";
+        fallback.id = "generator-local-retry";
+        fallback.className = "mt-3 block min-h-11 w-full rounded-lg bg-blue-700 px-3 py-2 font-bold text-white";
+        fallback.textContent = recoveryCopy()[0];
+        fallback.addEventListener("click", local, { once: true });
+        panel.append(fallback);
+      }
+      button.classList.add("min-h-11");
+      panel.append(button);
       getEl("hero-upload-btn")?.before(panel);
-      showTip(message, "error");
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: "center" });
     };
 
+    const updateDownloads = () => {
+      [sidebarPngBtn, sidebarPdfBtn, mobilePngBtn, mobilePdfBtn].forEach((button) => {
+        if (button instanceof HTMLButtonElement) button.disabled = processing || state.dots.length < 2;
+      });
+    };
     const toggleLoader = (show: boolean, text: string = ui().processing) => {
       processing = show;
-      [sidebarPngBtn, sidebarPdfBtn, mobilePngBtn, mobilePdfBtn].forEach((button) => {
-        if (button instanceof HTMLButtonElement) button.disabled = show;
-      });
+      updateDownloads();
       if (!canvasLoader) return;
       if (show) {
         canvasLoader.classList.remove("hidden");
@@ -286,45 +320,49 @@ export default function DotGeneratorClient({
     const detectIsPhoto = (imgElement: HTMLImageElement) => {
       if (typeof window.cv === "undefined" || !cvReady) return false;
       const cv = window.cv;
+      // Saturation needs only a thumbnail. Avoid allocating full camera frames in WASM.
+      const sample = document.createElement("canvas");
+      const ratio = Math.min(1, 256 / Math.max(imgElement.naturalWidth, imgElement.naturalHeight));
+      sample.width = Math.max(1, Math.round(imgElement.naturalWidth * ratio));
+      sample.height = Math.max(1, Math.round(imgElement.naturalHeight * ratio));
+      const context = sample.getContext("2d");
+      if (!context) return false;
+      const mats: any[] = [];
       try {
-        let src = cv.imread(imgElement);
-        let hsv = new cv.Mat();
+        context.drawImage(imgElement, 0, 0, sample.width, sample.height);
+        const src = cv.imread(sample);
+        mats.push(src);
+        const hsv = new cv.Mat();
+        mats.push(hsv);
         cv.cvtColor(src, hsv, cv.COLOR_RGBA2RGB);
         cv.cvtColor(hsv, hsv, cv.COLOR_RGB2HSV);
-
-        let planes = new cv.MatVector();
-        cv.split(hsv, planes);
-        let s = planes.get(1);
-        let mean = cv.mean(s);
-        let avgSaturation = mean[0];
-
-        src.delete();
-        hsv.delete();
-        planes.delete();
-        s.delete();
-
-        console.log("Image Saturation:", avgSaturation);
-        return avgSaturation > 15;
-      } catch (e) {
-        console.error("Detection failed:", e);
+        return cv.mean(hsv)[1] > 15;
+      } catch {
         return false;
+      } finally {
+        mats.reverse().forEach(mat => mat.delete());
       }
     };
 
-    const removeBackgroundApi = async (file: File) => {
+    const removeBackgroundApi = async (file: File, attempt: ProcessingAttempt) => {
       const formData = new FormData();
       formData.append("file", file);
+      const controller = new AbortController();
+      photoController = controller;
+      const timeout = setTimeout(() => controller.abort(), 15000);
       try {
-        const res = await fetch(RMBG_API_URL, {
-          method: "POST",
-          body: formData,
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) throw new Error("API Error");
+        const res = await fetch(RMBG_API_URL, { method: "POST", body: formData, signal: controller.signal });
+        if (!res.ok) {
+          attempt.failure = "service";
+          throw new Error("Background service unavailable");
+        }
         return await res.blob();
-      } catch (e) {
-        console.error("BG Removal Failed:", e);
-        throw e;
+      } catch (error) {
+        attempt.failure ??= controller.signal.aborted ? "timeout" : "network";
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+        if (photoController === controller) photoController = null;
       }
     };
 
@@ -389,8 +427,10 @@ export default function DotGeneratorClient({
         mats.push(roi);
         resizedInner.copyTo(roi);
 
-        let bigW = origW * SKETCH_CONFIG.SuperScale;
-        let bigH = origH * SKETCH_CONFIG.SuperScale;
+        // Cap the working planes, not the final sketch or export resolution.
+        const superScale = Math.min(SKETCH_CONFIG.SuperScale, 2000 / Math.max(origW, origH));
+        const bigW = Math.round(origW * superScale);
+        const bigH = Math.round(origH * superScale);
         let bigSrc = new cv.Mat();
         mats.push(bigSrc);
         cv.resize(
@@ -408,7 +448,7 @@ export default function DotGeneratorClient({
 
         let bigSketch = new cv.Mat();
         mats.push(bigSketch);
-        let bigB = SKETCH_CONFIG.BlockSize * SKETCH_CONFIG.SuperScale;
+        let bigB = Math.round(SKETCH_CONFIG.BlockSize * superScale);
         if (bigB % 2 === 0) bigB++;
         cv.adaptiveThreshold(
           bigGray,
@@ -421,8 +461,10 @@ export default function DotGeneratorClient({
         );
 
         let rgbaPlanes = new cv.MatVector();
+        mats.push(rgbaPlanes);
         cv.split(bigSrc, rgbaPlanes);
         let alpha = rgbaPlanes.get(3);
+        mats.push(alpha);
 
         let mask = new cv.Mat();
         mats.push(mask);
@@ -434,7 +476,9 @@ export default function DotGeneratorClient({
         bigSketch.setTo(new cv.Scalar(255, 255, 255, 255), maskInv);
 
         let contours = new cv.MatVector();
+        mats.push(contours);
         let hierarchy = new cv.Mat();
+        mats.push(hierarchy);
         cv.findContours(
           mask,
           contours,
@@ -448,7 +492,7 @@ export default function DotGeneratorClient({
             contours,
             i,
             new cv.Scalar(0, 0, 0, 255),
-            SKETCH_CONFIG.SuperScale,
+            Math.round(superScale),
             cv.LINE_AA
           );
         }
@@ -467,12 +511,6 @@ export default function DotGeneratorClient({
         const outputCanvas = document.createElement("canvas");
         cv.imshow(outputCanvas, finalSketch);
 
-        mats.forEach((m) => m.delete());
-        rgbaPlanes.delete();
-        alpha.delete();
-        contours.delete();
-        hierarchy.delete();
-
         return new Promise((resolve, reject) => {
           const timeout = setTimeout(() => reject(new Error("Sketch encoding timed out")), 10000);
           outputCanvas.toBlob((blob) => {
@@ -486,18 +524,8 @@ export default function DotGeneratorClient({
             }
           }, "image/png");
         });
-      } catch (e: any) {
-        let msg = e;
-        if (typeof e === "number") {
-          msg = cv.exceptionFromPtr(e).msg;
-        }
-        console.error("Critical OpenCV Error:", msg);
-        mats.forEach((m) => {
-          try {
-            m.delete();
-          } catch (i) {}
-        });
-        throw new Error(msg);
+      } finally {
+        mats.reverse().forEach(mat => mat.delete());
       }
     };
 
@@ -538,6 +566,11 @@ export default function DotGeneratorClient({
     const resetState = () => {
       finishUpload("processing_cancelled");
       currentUpload = null;
+      localOnly = false;
+      photoController?.abort();
+      clearTimeout(detectionTimer);
+      state.draggedDotIndex = -1;
+      getEl("generator-editor-note")?.remove();
       operationId++;
       clearWorkflowError();
       getEl("generator-example-progress")?.remove();
@@ -552,9 +585,9 @@ export default function DotGeneratorClient({
       if (heroFileInput) heroFileInput.value = "";
     };
 
-    const loadFileToCanvas = async (file: File | Blob, requestId = operationId) => {
+    const loadFileToCanvas = async (file: File | Blob, requestId = operationId, decoded?: HTMLImageElement) => {
       if (!drawCanvas) return;
-      const img = await loadImageEl(file);
+      const img = decoded ?? await loadImageEl(file);
       try {
         if (requestId !== operationId) return;
         state.originalImage = img;
@@ -570,17 +603,18 @@ export default function DotGeneratorClient({
         redraw();
         return runAutoDetect();
       } finally {
-        URL.revokeObjectURL(img.src);
+        if (!decoded) URL.revokeObjectURL(img.src);
       }
     };
 
-    const handleFile = async (file: File, inputSource: InputSource = "upload") => {
+    const handleFile = async (file: File, inputSource: InputSource = "upload", useOriginal = false) => {
       if (!file || !file.type.startsWith("image/")) {
         toggleLoader(false);
         return showTip(ui().invalidFile, "error");
       }
 
       resetState();
+      localOnly = useOriginal;
       currentUpload = { input_source: inputSource, upload_attempt: ++uploadNumber };
       const attempt: ProcessingAttempt = { started: performance.now(), stage: "dependency" };
       pendingUpload = attempt;
@@ -605,20 +639,22 @@ export default function DotGeneratorClient({
         toggleLoader(true, ui().openingImage);
         sourceImage = await loadImageEl(file);
         if (requestId !== operationId) return;
-        const tempImg = sourceImage;
-        const isPhoto = detectIsPhoto(tempImg);
+        const isPhoto = !useOriginal && detectIsPhoto(sourceImage);
         let fileToProcess: File | Blob = file;
 
         if (isPhoto) {
           attempt.stage = "photo";
           toggleLoader(true, ui().removingBackground);
           try {
-            const noBgBlob = await removeBackgroundApi(file);
+            attempt.photoStep = "request";
+            const noBgBlob = await removeBackgroundApi(file, attempt);
             if (requestId !== operationId) return;
             toggleLoader(true, ui().refiningSketch);
+            attempt.photoStep = "response";
             const noBgImg = await loadImageEl(noBgBlob);
             try {
               if (requestId !== operationId) return;
+              attempt.photoStep = "sketch";
               fileToProcess = await applyHighDefSketchLogic(noBgImg);
             } finally {
               URL.revokeObjectURL(noBgImg.src);
@@ -633,7 +669,7 @@ export default function DotGeneratorClient({
         if (requestId !== operationId) return;
         attempt.stage = "detect";
         toggleLoader(true, ui().creatingDots);
-        const detection = await loadFileToCanvas(fileToProcess, requestId);
+        const detection = await loadFileToCanvas(fileToProcess, requestId, isPhoto ? undefined : sourceImage);
         if (requestId !== operationId) return;
         if (detection === "no_outline") attempt.stage = "no_outline";
         finishUpload(detection === "ready" && ctx ? "preview_ready" : "processing_error");
@@ -647,7 +683,11 @@ export default function DotGeneratorClient({
           : attempt.stage === "dependency"
           ? ui().dependencyFailed
           : ui().imageFailed;
-        showWorkflowError(message, () => { void handleFile(file, inputSource); });
+        showWorkflowError(
+          message,
+          () => { void handleFile(file, inputSource, useOriginal); },
+          attempt.stage === "photo" ? () => { void handleFile(file, inputSource, true); } : undefined
+        );
       } finally {
         if (sourceImage) URL.revokeObjectURL(sourceImage.src);
       }
@@ -662,6 +702,7 @@ export default function DotGeneratorClient({
         return;
       }
 
+      const mats: any[] = [];
       try {
         toggleLoader(true, ui().detectingLines);
 
@@ -675,22 +716,30 @@ export default function DotGeneratorClient({
         const w = Math.floor(drawCanvas.width * processScale);
         const h = Math.floor(drawCanvas.height * processScale);
 
-        if (w === 0 || h === 0) return;
+        if (w === 0 || h === 0) throw new Error("Empty canvas");
 
         tempCanvas.width = w;
         tempCanvas.height = h;
 
         const tCtx = tempCanvas.getContext("2d");
-        if (!tCtx) return;
+        if (!tCtx) throw new Error("No canvas context");
+        // Match the white worksheet, including black outlines on transparent PNGs.
+        tCtx.fillStyle = "#fff";
+        tCtx.fillRect(0, 0, w, h);
         tCtx.drawImage(state.originalImage, 0, 0, w, h);
 
         let imgData = tCtx.getImageData(0, 0, w, h);
         let src = cv.matFromImageData(imgData);
 
-        let gray = new cv.Mat();
-        let binary = new cv.Mat();
-        let contours = new cv.MatVector();
-        let hierarchy = new cv.Mat();
+        mats.push(src);
+        const gray = new cv.Mat();
+        mats.push(gray);
+        const binary = new cv.Mat();
+        mats.push(binary);
+        const contours = new cv.MatVector();
+        mats.push(contours);
+        const hierarchy = new cv.Mat();
+        mats.push(hierarchy);
 
         cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY, 0);
         cv.adaptiveThreshold(
@@ -704,6 +753,7 @@ export default function DotGeneratorClient({
         );
 
         let M = cv.Mat.ones(3, 3, cv.CV_8U);
+        mats.push(M);
         cv.dilate(binary, binary, M);
 
         cv.findContours(
@@ -719,16 +769,23 @@ export default function DotGeneratorClient({
         let maxContourIndex = -1;
 
         for (let i = 0; i < contours.size(); i++) {
-          let cnt = contours.get(i);
-          if (cv.contourArea(cnt) > 100 && cv.contourArea(cnt) > maxArea) {
-            maxArea = cv.contourArea(cnt);
-            maxContourIndex = i;
+          const cnt = contours.get(i);
+          try {
+            const area = cv.contourArea(cnt);
+            if (area > 100 && area > maxArea) {
+              maxArea = area;
+              maxContourIndex = i;
+            }
+          } finally {
+            cnt.delete();
           }
         }
 
         if (maxContourIndex !== -1) {
           let mainContour = contours.get(maxContourIndex);
+          mats.push(mainContour);
           let approx = new cv.Mat();
+          mats.push(approx);
           cv.approxPolyDP(
             mainContour,
             approx,
@@ -742,15 +799,7 @@ export default function DotGeneratorClient({
               y: approx.data32S[j * 2 + 1] / processScale,
             });
           }
-          approx.delete();
         }
-
-        src.delete();
-        gray.delete();
-        binary.delete();
-        contours.delete();
-        hierarchy.delete();
-        M.delete();
 
         const targetCount = dotCountSlider
           ? parseInt(dotCountSlider.value)
@@ -762,23 +811,31 @@ export default function DotGeneratorClient({
         redraw();
         updateDotCountUI();
         if (state.dots.length === 0) {
-          showTip(ui().noOutline, "error");
+          toolAdd?.click();
           return "no_outline";
         }
         if (state.dots.length >= 2) return "ready";
       } catch (e) {
         state.dots = [];
+        saveHistory();
+        toolAdd?.click();
         redraw();
         updateDotCountUI();
         showTip(ui().outlineFailed, "error");
         console.error("Auto detect runtime error:", e);
       } finally {
         toggleLoader(false);
+        mats.reverse().forEach(mat => mat.delete());
         // In English classroom tools, generating a preview must never publish it.
-        if (localeRef.current !== "en" && userRef.current && state.dots.length > 0) {
+        if (!localOnly && localeRef.current !== "en" && userRef.current && state.dots.length > 0) {
           autoSavePuzzle();
         }
       }
+    };
+
+    const scheduleDetection = () => {
+      clearTimeout(detectionTimer);
+      detectionTimer = setTimeout(runAutoDetect, 50);
     };
 
     const interpolatePoints = (points: Point[], minCount: number): Point[] => {
@@ -1003,15 +1060,28 @@ export default function DotGeneratorClient({
     };
 
     const performUndo = () => {
-      if (state.history.length > 0) {
-        const last = state.history.pop();
-        if (last) state.dots = last;
+      // History stores post-edit snapshots. Discard the current one first.
+      if (state.history.length > 1) {
+        state.history.pop();
+        state.dots = state.history[state.history.length - 1].map(dot => ({ ...dot }));
         redraw();
         updateDotCountUI();
       }
     };
 
     const updateDotCountUI = () => {
+      updateDownloads();
+      const note = getEl("generator-editor-note");
+      if (!state.originalImage || state.dots.length >= 2) {
+        note?.remove();
+      } else if (!note && drawCanvas) {
+        const notice = document.createElement("p");
+        notice.id = "generator-editor-note";
+        notice.className = "px-4 py-3 text-sm bg-amber-50 text-amber-950 relative z-10";
+        notice.setAttribute("role", "status");
+        notice.textContent = recoveryCopy()[1];
+        drawCanvas.parentElement?.before(notice);
+      }
       if (dotCountDisplay) {
         dotCountDisplay.textContent = `${state.dots.length} ${ui().dotsUnit}`;
       }
@@ -1080,6 +1150,7 @@ export default function DotGeneratorClient({
         { passive: false }
       );
       drawCanvas.addEventListener("touchend", handleInputEnd);
+      drawCanvas.addEventListener("touchcancel", handleInputEnd);
     }
 
     const updateConfig = (key: keyof Config, val: any) => {
@@ -1145,7 +1216,7 @@ export default function DotGeneratorClient({
       dotCountSlider.addEventListener("change", () => {
         if (typeof window.cv !== "undefined" && state.originalImage) {
           toggleLoader(true, ui().updatingDots);
-          setTimeout(runAutoDetect, 50);
+          scheduleDetection();
         }
       });
     }
@@ -1184,8 +1255,8 @@ export default function DotGeneratorClient({
           )
         ) {
           trackEvent("clear_canvas", { dots_before: state.dots.length });
-          saveHistory();
           state.dots = [];
+          saveHistory();
           redraw();
           updateDotCountUI();
           if (dotCountSlider) {
@@ -1480,7 +1551,7 @@ export default function DotGeneratorClient({
         return showTip(ui().downloadFailed, "error");
       } finally {
         if (activeBtn) {
-          activeBtn.disabled = false;
+          updateDownloads();
           activeBtn.innerHTML = originalText;
         }
       }
@@ -1863,7 +1934,7 @@ export default function DotGeneratorClient({
 
           if (state.originalImage && typeof window.cv !== "undefined") {
             toggleLoader(true, ui().updating);
-            setTimeout(runAutoDetect, 50);
+            scheduleDetection();
           } else {
             redraw();
           }
@@ -2032,6 +2103,9 @@ export default function DotGeneratorClient({
     return () => {
       buildShareFile.current = null;
       operationId++;
+      photoController?.abort();
+      clearTimeout(detectionTimer);
+      if (debounceTimer) clearTimeout(debounceTimer);
       finishUpload("processing_cancelled");
     };
   }, []);
