@@ -8,7 +8,7 @@ import PrintableCard from "@/components/PrintableCard";
 import PrintableCollections from "@/components/PrintableCollections";
 import OriginalWorksheetCards from "@/components/OriginalWorksheetCards";
 import AdultNumberedChallenges from "@/components/AdultNumberedChallenges";
-import ExtremePrintable from "@/components/ExtremePrintable";
+import ExtremePrintable, { LocalizedMoonMoth } from "@/components/ExtremePrintable";
 import LocalizedWorksheetCards from "@/components/LocalizedWorksheetCards";
 import { useAuth } from "@/lib/auth-context";
 import DotGeneratorClient from "@/components/DotGeneratorClient";
@@ -537,7 +537,7 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                     </p>
                 )}
                 {locale === "en" && <AdultNumberedChallenges legacyAnchor={false} />}
-                {locale === "en" && <ExtremePrintable />}
+                {locale === "en" ? <ExtremePrintable /> : <LocalizedMoonMoth locale={locale} />}
                 <LocalizedWorksheetCards locale={locale} />
                 <OriginalWorksheetCards locale={locale} />
 
