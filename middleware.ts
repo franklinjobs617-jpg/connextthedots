@@ -4,6 +4,7 @@ import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
 import { NextResponse, type NextRequest } from 'next/server';
 import { segmentedSheetIds } from './lib/segmented-sheet-ids';
+import { drawingAnimationPreviewAllowed } from './lib/drawing-animation';
 // Explicit English-only routes: five accepted Wave A plus five approved Wave B routes.
 const waveAIds = new Set([
   'elephant-100', 'hot-air-balloon-100', 'seahorse-100',
@@ -21,6 +22,17 @@ const handleEnglishSheet = createMiddleware({
 });
 
 export default function middleware(request: NextRequest) {
+  const animation = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?animate-a-drawing\/?$/);
+  if (animation) {
+    const headers = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
+    if (!drawingAnimationPreviewAllowed() || (animation[1] && animation[1] !== 'en')) {
+      return new NextResponse(null, { status: 404, headers });
+    }
+    if (animation[1] === 'en') {
+      return NextResponse.redirect(new URL('/animate-a-drawing/', request.url), { status: 308, headers });
+    }
+    return NextResponse.next({ headers });
+  }
   const advent = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?christmas-dot-to-dot-advent-calendar\/?$/);
   if (advent) {
     if (advent[1] && !["en", "es"].includes(advent[1])) return new NextResponse(null, { status: 404 });
