@@ -101,7 +101,7 @@ export default function SpanishAdultWorksheets({ featuredItems }: { featuredItem
         <section aria-labelledby="spanish-adult-related" className="mt-9 border-t border-slate-200 pt-6">
           <h2 id="spanish-adult-related" className="text-xl font-bold">Más dibujos para unir puntos</h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 [&_a]:text-brand-blue [&_a]:underline [&_a]:underline-offset-2">
-            <li><Link href="/es/connect-the-dots-1-to-100/">Tres fichas del 1 al 100 con solución</Link></li>
+            <li><Link href="/es/connect-the-dots-1-to-100/">Seis fichas del 1 al 100 con solución</Link></li>
             <li><Link href="/es/printable-connect-the-dots/">Todas las fichas para imprimir</Link></li>
             <li><Link href="/es/">Crear una ficha con una imagen</Link></li>
             {featuredItems.map(item => (

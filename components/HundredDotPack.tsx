@@ -1,6 +1,6 @@
 const packs = {
   en: {
-    title: "Print all three puzzles in one PDF",
+    title: "Original three-picture set with answers",
     guide: "Print pages 1–3 for the elephant, hot-air balloon and seahorse. Keep pages 4–6 for the matching answers, in the same order.",
     a4: "Download A4 PDF",
     letter: "Download US Letter PDF",
