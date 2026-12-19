@@ -6,7 +6,7 @@ import worksheets from "@/public/localized-printables/manifest.json";
 
 export const spanishHundredCopy = {
   title: "Unir puntos del 1 al 100 para imprimir: PDF gratis",
-  description: "Tres fichas para unir puntos del 1 al 100: elefante, globo aerostático y caballito de mar. PDF en español, A4 y Carta, con vistas previas y soluciones.",
+  description: "Seis fichas para unir puntos del 1 al 100. Descarga cada dibujo o el cuaderno completo en A4 o Carta, con las soluciones en un PDF aparte.",
   h1: "Unir puntos del 1 al 100 para imprimir",
   path: "/es/connect-the-dots-1-to-100/",
 };

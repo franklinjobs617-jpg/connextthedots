@@ -4,7 +4,7 @@ import { originalSheet } from "@/lib/original-sheets";
 export const hundredDotCollection = {
     path: "/connect-the-dots-1-to-100/",
     title: "100-Dot Printables | Free 1–100 Puzzles & Answer PDFs",
-    description: "Choose from three connect-the-dots worksheets with exactly 100 numbered dots. Preview each puzzle and answer, then download free A4 or US Letter PDFs.",
+    description: "Choose from six connect-the-dots worksheets with exactly 100 numbered dots. Preview each puzzle and answer, then download free A4 or US Letter PDFs.",
 } as const;
 
 // Explicit membership: a range such as 100–200 is not an exact 1–100 worksheet.
