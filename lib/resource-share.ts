@@ -17,6 +17,9 @@ export const worksheets = [
   { id: "elephant-100", title: "Elephant · 100 dots" },
   { id: "hot-air-balloon-100", title: "Hot-air balloon · 100 dots" },
   { id: "seahorse-100", title: "Seahorse · 100 dots" },
+  { id: "sea-turtle-100", title: "Sea turtle · 100 dots" },
+  { id: "rocket-100", title: "Rocket · 100 dots" },
+  { id: "lighthouse-100", title: "Lighthouse · 100 dots" },
   { id: "moon-moth-300", title: "Moon Moth · 300 dots" },
 ] as const;
 

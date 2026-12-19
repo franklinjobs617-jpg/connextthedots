@@ -5,7 +5,12 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { hundredDotSheets } from "@/lib/hundred-dot-collection";
-import { sheetAsset } from "@/lib/original-sheets";
+import { sheetAsset as originalAsset } from "@/lib/original-sheets";
+
+function sheetAsset(item: typeof hundredDotSheets[number], paper: "A4" | "Letter", kind: "Puzzle" | "Solution", format: "pdf" | "png" = "pdf") {
+    return "count" in item ? originalAsset(item, paper, kind, format)
+        : `/printables/${item.id}/v1/${item.id}-${paper}-${kind}.${format}`;
+}
 
 const papers = ["A4", "Letter"] as const;
 
@@ -24,7 +29,7 @@ export default function HundredDotChoices() {
             <p className="mt-3 text-sm text-slate-600">This choice updates every preview and download below. Puzzle and answer are separate one-page PDFs.</p>
         </fieldset>
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
-            {hundredDotSheets.map((item, index) => <article key={item.id} aria-labelledby={`title-${item.id}`} className="rounded-2xl border border-slate-200 bg-white p-5">
+            {hundredDotSheets.map((item, index) => <article id={item.id} key={item.id} aria-labelledby={`title-${item.id}`} className="rounded-2xl border border-slate-200 bg-white p-5">
                 <p className="text-sm font-semibold text-brand-purple">Exactly 100 dots · labels 1–100</p>
                 <h3 id={`title-${item.id}`} className="mt-2 text-2xl font-bold">{item.title}</h3>
                 <p className="mt-3 leading-relaxed text-slate-600">{item.note}</p>
@@ -45,9 +50,9 @@ export default function HundredDotChoices() {
                 <div className="mt-3">
                     <ResourceShare surface="hundred" sheet={item.id} paper={paper} />
                 </div>
-                <Link href={`/printables/${item.id}/`} className="mt-5 inline-block py-2 text-brand-blue underline">{item.title} worksheet details</Link>
+                {item.details && <Link href={`/printables/${item.id}/`} className="mt-5 inline-block py-2 text-brand-blue underline">{item.title} worksheet details</Link>}
             </article>)}
         </div>
-        <noscript><p className="mt-5">A4 downloads are shown above. For US Letter PDFs, open each worksheet’s details page; all four files are available there without a paper selector.</p></noscript>
+        <noscript><p className="mt-5">For US Letter, download the six student pages or the six answer pages at the top. You can print a single page by number.</p></noscript>
     </section>;
 }

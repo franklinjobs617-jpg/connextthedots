@@ -15,10 +15,11 @@ type Worksheet = Pick<typeof worksheets[number], "id" | "title" | "count" | "seg
   exports: Array<Pick<typeof worksheets[number]["exports"][number], "paper" | "kind" | "pdf" | "preview">>;
 };
 
-export function WorksheetCard({ sheet, language, initialPaper = "A4", instructions, segmentLabels }: {
+export function WorksheetCard({ sheet, language, initialPaper = "A4", separatePreview = false, instructions, segmentLabels }: {
   sheet: Worksheet;
   language: "fr" | "it" | "es";
   initialPaper?: string;
+  separatePreview?: boolean;
   instructions?: string;
   segmentLabels?: Readonly<Record<string, string>>;
 }) {
@@ -37,10 +38,13 @@ export function WorksheetCard({ sheet, language, initialPaper = "A4", instructio
       <label className="text-sm font-semibold">{copy.paper}<select value={paper} onChange={e => setPaper(e.target.value)} data-paper className="mt-1 block w-full rounded-lg border p-2"><option>A4</option><option value="Letter">{language === "es" ? "Carta (EE. UU.)" : language === "fr" ? "Lettre US" : "Letter USA"}</option></select></label>
       <label className="text-sm font-semibold">{copy.preview}<select value={kind} onChange={e => setKind(e.target.value)} data-preview className="mt-1 block w-full rounded-lg border p-2"><option value="Puzzle">{copy.puzzle}</option><option value="Solution">{copy.answer}</option></select></label>
     </div>
-    <a href={active.preview} className="mt-4 block rounded-lg bg-slate-50 p-2">
+    <a href={active.preview} target={separatePreview ? "_blank" : undefined} rel={separatePreview ? "noopener" : undefined} className="mt-4 block rounded-lg bg-slate-50 p-2">
       {/* Existing PDF page, rasterized after its translated instructions are final. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={active.preview} alt={`${sheet.title} · ${paper} · ${kind === "Puzzle" ? copy.puzzle : copy.answer}`} width={paper === "A4" ? 893 : 918} height={paper === "A4" ? 1263 : 1188} loading="lazy" className="h-[28rem] w-full object-contain" />
+      {separatePreview && <span className="block py-3 text-center text-sm font-semibold text-brand-blue underline">
+        {language === "es" ? "Ampliar en otra pestaña" : "Ingrandisci in una nuova scheda"}
+      </span>}
     </a>
     <div className="mt-5 flex flex-wrap gap-3">
       <a data-download="Puzzle" href={puzzle.pdf} hrefLang={language} download className="rounded-lg bg-brand-blue px-4 py-3 font-semibold text-white">{copy.download} {copy.puzzle} PDF</a>
@@ -92,11 +96,11 @@ export default function LocalizedWorksheetCards({ locale }: { locale: string }) 
     <p className="mt-4 max-w-4xl leading-7 text-slate-700">{copy.collectionIntro}</p>
     {language === "it" && <nav aria-label="Scegli la sequenza" className="mt-5 flex flex-wrap gap-3">
       <Link prefetch={false} href="/it/connect-the-dots-1-to-20/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 20: due schede</Link>
-      <Link prefetch={false} href="/it/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 100: tre schede</Link>
+      <Link prefetch={false} href="/it/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Da 1 a 100: sei schede</Link>
       <Link prefetch={false} href="/it/connect-the-dots-for-adults/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Per adulti: gufo da 207 punti</Link>
     </nav>}
     {language === "es" && <nav aria-label="Elegir la secuencia" className="mt-5 flex flex-wrap gap-3">
-      <Link prefetch={false} href="/es/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Del 1 al 100: tres fichas con solución</Link>
+      <Link prefetch={false} href="/es/connect-the-dots-1-to-100/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Del 1 al 100: seis fichas con solución</Link>
       <Link prefetch={false} href="/es/connect-the-dots-for-adults/" className="rounded-lg border border-brand-blue px-4 py-3 font-semibold text-brand-blue">Para adultos: búho de 207 puntos con solución</Link>
     </nav>}
     <div className="mt-7 grid items-start gap-6 lg:grid-cols-2">{sheets.filter(sheet => !italianSegmented(sheet)).map(sheet => <WorksheetCard key={sheet.id} sheet={sheet} language={language} />)}</div>

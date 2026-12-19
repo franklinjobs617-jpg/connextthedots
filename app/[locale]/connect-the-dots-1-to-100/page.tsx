@@ -1,3 +1,4 @@
+import ClassroomHundredPack from "@/components/ClassroomHundredPack";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,24 +44,25 @@ export default async function HundredDotCollectionPage({ params }: Props) {
     if (locale === "it") return <ItalianSequencePage count={100} />;
     if (locale !== "en") notFound();
     const schema = {
-        "@context": "https://schema.org", "@type": "CollectionPage", name: "100-Dot Printables: Puzzles and Answers", url: canonical, inLanguage: "en", description: hundredDotCollection.description,
-        mainEntity: { "@type": "ItemList", numberOfItems: hundredDotSheets.length, itemListElement: hundredDotSheets.map((sheet, index) => ({ "@type": "ListItem", position: index + 1, name: `${sheet.title} — 100 dots`, url: `${siteConfig.baseUrl}/printables/${sheet.id}/` })) },
+        "@context": "https://schema.org", "@type": "CollectionPage", name: "100-Dot Printables: Puzzles and Answers", url: canonical, inLanguage: "en", description: "Six printable 1–100 puzzles with separate answer keys on A4 and US Letter paper.",
+        mainEntity: { "@type": "ItemList", numberOfItems: hundredDotSheets.length, itemListElement: hundredDotSheets.map((sheet, index) => ({ "@type": "ListItem", position: index + 1, name: `${sheet.title} — 100 dots`, url: sheet.details ? `${siteConfig.baseUrl}/printables/${sheet.id}/` : `${canonical}#${sheet.id}` })) },
     };
     return <main className="bg-slate-50 text-slate-900">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
         <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
             <nav aria-label="Breadcrumb" className="text-sm text-brand-blue"><Link href="/">Home</Link> / <Link href="/printable-connect-the-dots/">Printables</Link> / 100 dots</nav>
-            <p className="mt-7 text-sm font-semibold uppercase tracking-wider text-brand-purple">Three original worksheets · English</p>
+            <p className="mt-7 text-sm font-semibold uppercase tracking-wider text-brand-purple">Six original worksheets · English</p>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">100-Dot Printables: Connect 1–100</h1>
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed">Choose an elephant, hot-air balloon or seahorse. Every puzzle has exactly 100 numbered dots, with each label from 1 to 100 appearing once, and a matching answer. Download free A4 or US Letter PDFs without an account.</p>
-            <HundredDotPack language="en" />
+            <p className="mt-5 max-w-3xl text-lg leading-relaxed">Choose an elephant, hot-air balloon, seahorse, sea turtle, rocket or lighthouse. Every puzzle has exactly 100 numbered dots, with each label from 1 to 100 appearing once, and a matching answer. Download free A4 or US Letter PDFs without an account.</p>
+            <ClassroomHundredPack language="en" />
             <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Connect 1 through 100 in order, then join 100 back to 1. Some interior details are already drawn. Each preview comes from its corresponding PDF.</p>
             <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                <a className="font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-sleigh-100">Christmas Gift Sleigh · exact 1–100 puzzle and answer</a>
+                <Link prefetch={false} className="font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-sleigh-100">Christmas Gift Sleigh · exact 1–100 puzzle and answer</Link>
                 <Link prefetch={false} className="mt-2 block font-semibold text-emerald-900 underline" href="/christmas-printables/#christmas-gingerbread-house">Gingerbread House · exact 1–100 puzzle and answer</Link>
                 <span className="mt-2 block text-sm text-slate-700">Two seasonal worksheets in A4 and US Letter.</span>
             </p>
             <HundredDotChoices />
+            <HundredDotPack language="en" />
             <section aria-labelledby="print-instructions" className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
                 <h2 id="print-instructions" className="text-2xl font-bold">Print your puzzle and keep the answer separate</h2>
                 <ol className="mt-5 list-decimal space-y-3 pl-5 leading-relaxed">
