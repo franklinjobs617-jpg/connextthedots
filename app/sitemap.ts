@@ -45,7 +45,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         );
 
         return {
-            url: `${baseUrl}${cleanPath}`,
+            // The unprefixed animals alias redirects. Its Spanish page is self-canonical.
+            url: path === '/printables/animals' ? languages.es : `${baseUrl}${cleanPath}`,
             lastModified: new Date(),
             changeFrequency: 'weekly' as const,
             priority,
@@ -53,6 +54,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
         };
     });
 
+    // These existing pages were only listed as alternates. Keep each language set intact.
+    const localCollections = [
+        ['/connect-the-dots-1-to-10/', 'it'],
+        ['/connect-the-dots-for-adults/', 'fr'],
+        ['/printable-connect-the-dots/', 'fr'],
+    ].map(([path, lang]) => {
+        const entry = staticUrls.find(item => item.url === baseUrl + path)!;
+        return { ...entry, url: entry.alternates.languages[lang] };
+    });
     const allPrintables = getAllPrintables();
     const dynamicUrls = allPrintables.map((item) => {
         const cleanPath = ensureTrailingSlash(item.detailPage.replace('.html', ''));
@@ -96,7 +106,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
     const adventLanguages = { en: baseUrl + calendarUrl("en"), es: baseUrl + calendarUrl("es") };
     const adventUrls = Object.values(adventLanguages).map(url => ({ url, alternates: { languages: adventLanguages } }));
-    return [...adventUrls, ...staticUrls, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
+    return [...adventUrls, ...staticUrls, ...localCollections, {
+        url: baseUrl + '/fr/connect-the-dots-1-to-300/',
+        changeFrequency: 'monthly',
+        priority: 0.6,
+    }, ...dynamicUrls, ...nameTracingUrls, ...additionalAdultUrls, ...italianSequenceUrls, {
         url: `${baseUrl}/es/connect-the-dots-1-to-100/`,
         changeFrequency: 'monthly' as const,
         priority: 0.6,
