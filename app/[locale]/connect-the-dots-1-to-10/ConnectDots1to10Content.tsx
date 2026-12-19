@@ -1,5 +1,6 @@
 "use client";
 
+import FirstTen from "./FirstTen";
 import { useState } from "react";
 import Link from "next/link";
 import { getAllPrintables, PrintableItem } from "@/lib/printables-data";
@@ -53,7 +54,7 @@ interface LocaleCopy {
     badgeEasiest: string;
     badgeInstant: string;
     badgeAge: string;
-    lastUpdated: string;
+    paperNote: string;
     gridTitle: string;
     gridSub: string;
     loadMore: (n: number) => string;
@@ -86,13 +87,13 @@ const copy: Record<string, LocaleCopy> = {
         h1Prefix: "Free",
         h1Highlight: "Connect the Dots 1 to 10",
         h1Suffix: "Printables",
-        heroBody: "Download our easiest connect the dots worksheets, designed for toddlers and preschoolers just starting to count. Large dots, simple shapes, and instant PDF download — perfect for little hands learning their numbers.",
+        heroBody: "Start with six free pictures numbered 1 to 10. Choose a single page or print the set, with separate answers and large, easy-to-read numbers.",
         badgeEasiest: "Easiest Worksheets",
         badgeInstant: "Instant PDF Download",
         badgeAge: "Ages 2-5",
-        lastUpdated: "Last updated: July 15, 2026",
-        gridTitle: "Our Easiest Dot to Dot Worksheets",
-        gridSub: "Click any worksheet to preview and download the PDF. All printables are free, with no watermarks.",
+        paperNote: "A4 · US Letter · 21 pt numbers on all six starter sheets",
+        gridTitle: "Ready for more? Try 15–25 dots",
+        gridSub: "These extra pictures go past 10. Check the number on each card before choosing the next challenge.",
         loadMore: (n) => `Load More (${n} more)`,
         showLess: "Show Less",
         whyTitle: "Why 1 to 10 Is Perfect for Beginners",
@@ -110,7 +111,7 @@ const copy: Record<string, LocaleCopy> = {
         howToTitle: "How to Use These Worksheets",
         howToSteps: [
             { title: "Choose a Worksheet", body: "Browse the collection above and pick a design your child will love — animals, shapes, or fun characters." },
-            { title: "Download the PDF", body: "Click the Download PDF button. The file will open in a new tab — save it to your device." },
+            { title: "Download the PDF", body: "Choose the paper size and save the worksheet PDF. Use the separate answer only after you finish." },
             { title: "Print & Connect!", body: "Print on standard paper. Give your child a crayon or pencil and let them connect the dots in order." },
         ],
         nextTitle: "What Comes After 1 to 10?",
@@ -125,7 +126,7 @@ const copy: Record<string, LocaleCopy> = {
         faqTitle: "Frequently Asked Questions",
         faqItems: [
             { q: "What age are connect the dots 1 to 10 worksheets for?", a: "Connect the dots 1 to 10 worksheets are designed for children ages 2-5. Toddlers (ages 2-3) can start with the simplest shapes, while preschoolers (ages 4-5) can use them to reinforce number recognition and fine motor skills." },
-            { q: "How do I print these dot to dot worksheets?", a: "Click the Download PDF button on any worksheet. Open the PDF file and select Print. Choose 'Fit to Page' in your printer settings for the best results. We recommend using standard A4 or Letter size paper." },
+            { q: "How do I print these dot to dot worksheets?", a: "Choose A4 or US Letter and open the worksheet PDF. Print at 100% on matching paper. The short line at the bottom should measure 50 mm. Keep the answers separate." },
             { q: "Are these connect the dots 1 to 10 printables really free?", a: "Yes! All our connect the dots 1 to 10 printables are completely free to download and print. No sign-up, no payment, no watermarks. They are for personal and educational use." },
             { q: "What comes after connect the dots 1 to 10?", a: "Once your child is comfortable with these easiest worksheets, try our medium-difficulty printables for the next challenge. This gradual progression helps build confidence while developing counting skills." },
             { q: "Can teachers use these worksheets in the classroom?", a: "Absolutely! These worksheets are perfect for classroom use. Teachers can print them for math centers, morning work, or as a quiet activity. They align with early childhood education standards for number recognition and fine motor development." },
@@ -133,7 +134,7 @@ const copy: Record<string, LocaleCopy> = {
         ctaTitle: "Want More Custom Worksheets?",
         ctaBody: "Use our free AI-powered generator to create custom connect the dots puzzles from any image. Perfect for personalized learning activities!",
         ctaButton: "Try the Free Generator",
-        metaDescription: "Download 20+ free connect the dots 1 to 10 printables for toddlers and preschoolers. Easy PDF worksheets with large dots and simple shapes.",
+        metaDescription: "Six free worksheets with ten large numbered dots each. Print the puzzles and answers separately on A4 or US Letter paper.",
     },
     fr: {
         breadcrumbHome: "Accueil",
@@ -145,7 +146,7 @@ const copy: Record<string, LocaleCopy> = {
         badgeEasiest: "Fiches les Plus Faciles",
         badgeInstant: "Téléchargement PDF Instantané",
         badgeAge: "3 à 6 ans",
-        lastUpdated: "Dernière mise à jour : 15 juillet 2026",
+        paperNote: "Dernière mise à jour : 15 juillet 2026",
         gridTitle: "Nos Fiches de Points à Relier les Plus Faciles",
         gridSub: "Cliquez sur une fiche pour la prévisualiser et télécharger le PDF. Toutes les fiches sont gratuites, sans filigrane.",
         loadMore: (n) => `Voir plus (${n} de plus)`,
@@ -194,13 +195,13 @@ const copy: Record<string, LocaleCopy> = {
         h1Prefix: "Schede Gratuite",
         h1Highlight: "Unisci i Puntini",
         h1Suffix: "per Bambini",
-        heroBody: "Scarica le nostre schede unisci i puntini più semplici, pensate per i bambini piccoli che iniziano a contare. Puntini grandi, forme semplici e download PDF istantaneo — oppure crea il tuo disegno personalizzato da una foto, cosa che nessun'altra raccolta statica può offrire.",
+        heroBody: "Inizia con sei disegni numerati da 1 a 10, con numeri grandi e ben distanziati. Scarica gratis una scheda o la raccolta completa e tieni le soluzioni a parte.",
         badgeEasiest: "Schede più Facili",
         badgeInstant: "Download PDF Istantaneo",
         badgeAge: "3-6 anni",
-        lastUpdated: "Ultimo aggiornamento: 15 luglio 2026",
-        gridTitle: "Le Nostre Schede Unisci i Puntini più Facili",
-        gridSub: "Clicca su una scheda per vedere l'anteprima e scaricare il PDF. Tutte le schede sono gratuite, senza filigrana.",
+        paperNote: "A4 · Letter USA · Numeri da 21 pt sulle sei schede da 1 a 10",
+        gridTitle: "Il passo successivo · Da 15 a 25 puntini",
+        gridSub: "Questi disegni superano i dieci puntini. Controlla il numero sulla scheda prima di scegliere il prossimo esercizio.",
         loadMore: (n) => `Vedi altro (${n} in più)`,
         showLess: "Vedi meno",
         whyTitle: "Perché Queste Schede sono Adatte ai Bambini",
@@ -218,7 +219,7 @@ const copy: Record<string, LocaleCopy> = {
         howToTitle: "Come Usare Queste Schede",
         howToSteps: [
             { title: "Scegli una Scheda", body: "Sfoglia la raccolta qui sopra e scegli un disegno che tuo figlio adorerà — animali, forme o personaggi divertenti." },
-            { title: "Scarica il PDF", body: "Clicca sul pulsante di download. Il file si aprirà in una nuova scheda — salvalo sul tuo dispositivo." },
+            { title: "Scarica il PDF", body: "Scegli il formato e scarica il PDF della scheda. Usa la soluzione per controllare il disegno alla fine." },
             { title: "Stampa e Unisci!", body: "Stampa su carta standard. Dai a tuo figlio una matita colorata e lascia che unisca i puntini in ordine." },
         ],
         nextTitle: "Cosa Viene Dopo Queste Schede per Bambini?",
@@ -231,7 +232,7 @@ const copy: Record<string, LocaleCopy> = {
         faqTitle: "Domande Frequenti",
         faqItems: [
             { q: "Per quale età sono adatte queste schede unisci i puntini per bambini?", a: "Queste schede sono pensate per bambini dai 3 ai 6 anni. I più piccoli possono iniziare con le forme più semplici, mentre i bambini più grandi possono usarle per rafforzare il riconoscimento dei numeri e la motricità fine." },
-            { q: "Come stampo queste schede unisci i puntini?", a: "Clicca sul pulsante di download PDF di qualsiasi scheda. Apri il file PDF e seleziona Stampa. Scegli 'Adatta alla pagina' nelle impostazioni della stampante per il miglior risultato. Consigliamo carta A4 o Letter standard." },
+            { q: "Come stampo queste schede unisci i puntini?", a: "Scegli A4 o Letter USA e apri il PDF. Stampa al 100% su carta dello stesso formato. La linea in basso deve misurare 50 mm. Le soluzioni sono in un file separato." },
             { q: "Queste schede per bambini sono davvero gratuite?", a: "Sì! Tutte le nostre schede unisci i puntini per bambini sono completamente gratuite da scaricare e stampare. Nessuna registrazione, nessun pagamento, nessuna filigrana. Sono destinate a uso personale ed educativo." },
             { q: "Cosa fare dopo queste schede per bambini?", a: "Una volta che tuo figlio è a suo agio con queste schede più semplici, prova le nostre schede di difficoltà media per la sfida successiva. Questa progressione graduale aiuta a costruire fiducia sviluppando le competenze di conteggio." },
             { q: "Gli insegnanti possono usare queste schede in classe?", a: "Assolutamente! Queste schede sono perfette per l'uso in classe. Gli insegnanti possono stamparle per i centri di matematica, il lavoro del mattino o come attività tranquilla." },
@@ -261,7 +262,7 @@ function buildJsonLd(locale: string, c: LocaleCopy) {
                 url: `${base}${path}`,
                 description: c.metaDescription,
                 inLanguage: locale,
-                dateModified: "2026-07-15",
+                dateModified: locale === "it" || locale === "en" ? "2026-12-19" : "2026-07-15",
             },
             {
                 "@type": "FAQPage",
@@ -284,6 +285,7 @@ function buildJsonLd(locale: string, c: LocaleCopy) {
 
 export default function ConnectDots1to10Content({ locale }: Props) {
     const c = getCopy(locale);
+    const exact = locale === "it" || locale === "en";
     const printables = getEasyPrintables();
     const [showAll, setShowAll] = useState(false);
     const displayedPrintables = showAll ? printables : printables.slice(0, 8);
@@ -308,29 +310,31 @@ export default function ConnectDots1to10Content({ locale }: Props) {
 
             <div className="container mx-auto max-w-6xl px-4 py-8">
                 {/* Hero Section */}
-                <header className="text-center mb-12">
+                <header className="text-center mb-7">
                     <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 leading-tight">
                         {c.h1Prefix} <span className="text-blue-600">{c.h1Highlight}</span> {c.h1Suffix}
                     </h1>
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
                         {c.heroBody}
                     </p>
-                    <div className="flex items-center justify-center gap-4 mt-6 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-sm text-gray-500">
                         <span className="flex items-center gap-1"><Star size={16} className="text-yellow-500" /> {c.badgeEasiest}</span>
                         <span className="flex items-center gap-1"><Printer size={16} /> {c.badgeInstant}</span>
                         <span className="flex items-center gap-1"><BookOpen size={16} /> {c.badgeAge}</span>
                     </div>
-                    <p className="text-xs text-gray-400 mt-4">{c.lastUpdated}</p>
+                    <p className="text-xs text-gray-400 mt-4">{c.paperNote}</p>
                 </header>
 
-                {/* Printable Grid */}
+                {exact && <FirstTen language={locale} />}
+
+                {/* Keep the original gallery and destinations as an optional next step. */}
                 <section className="mb-16">
                     <h2 className="text-2xl font-bold text-gray-900 mb-2">{c.gridTitle}</h2>
                     <p className="text-gray-600 mb-6">{c.gridSub}</p>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                         {displayedPrintables.map((item, idx) => (
-                            <PrintableCard key={item.id} item={item} priority={idx < 4} />
+                            <PrintableCard key={item.id} item={item} priority={!exact && idx < 4} />
                         ))}
                     </div>
 
