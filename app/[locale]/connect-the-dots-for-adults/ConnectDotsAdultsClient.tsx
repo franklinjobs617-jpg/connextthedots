@@ -1,5 +1,6 @@
 "use client";
 
+import CompareLineWork from "@/components/CompareLineWork";
 import ResourceShare from "@/components/ResourceShare";
 import Link from "next/link";
 import { ChevronRight, Brain, Clock, ShieldCheck, ExternalLink } from "lucide-react";
@@ -384,7 +385,8 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                 </div>
                             </div>
 
-                            {/* Right: the actual tool, visible without scrolling */}
+                            <div className="min-w-0">
+                            {locale === "en" && <CompareLineWork />}
                             <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-2xl">
                                 <div className="flex items-center justify-between mb-3">
                                     <p className="text-sm font-bold text-slate-700">{c.toolBoxTitle}</p>
@@ -406,6 +408,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                     <Link href="/#hero-upload-btn" className="inline-flex px-5 py-3 rounded-full bg-brand-blue text-white font-semibold">Make a puzzle from your own image</Link>
                                     <p className="text-sm text-slate-500 mt-3">Basic image upload does not require sign-in. AI generation is a separate feature requiring sign-in and available credits.</p>
                                 </> : <DotGeneratorClient locale={locale} user={user} />}
+                            </div>
                             </div>
                         </div>
                     </div>
