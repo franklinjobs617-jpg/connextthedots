@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? "Fiches de points à relier gratuites pour la maternelle, conçues pour les tout-petits qui commencent à compter. PDF à imprimer, gros points, formes simples."
         : isIt
         ? "Schede gratuite di unisci i puntini per bambini, facili e divertenti. Scarica in PDF o crea il tuo disegno personalizzato da una foto."
-        : "Download 20+ free connect the dots 1 to 10 printables for toddlers and preschoolers. Easy PDF worksheets with large dots and simple shapes. Instant download, no sign-up.";
+        : "Print six free connect the dots 1 to 10 worksheets with large numbers. Choose A4 or US Letter and download the answer keys separately.";
 
     return {
         title,
