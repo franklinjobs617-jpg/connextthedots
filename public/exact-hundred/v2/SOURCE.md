@@ -1,0 +1,5 @@
+# Six-picture classroom set
+
+The first three pages reuse existing site worksheets for elephant, hot-air balloon and seahorse in their respective languages. Pages four to six are original sea turtle, rocket and lighthouse drawings created for ConnectTheDotsPrintable. See /printables/{sea-turtle-100,rocket-100,lighthouse-100}/v1/geometry.json for shared coordinates. English uses /printables and Spanish and Italian use /localized-printables. No third-party source illustrations or bundled fonts for the new drawings.
+
+Coordinates are in points from the top left of a 500 × 550 pt frame centered on the page and shifted down 26 pt. Dots follow array order, then return from 100 to 1. Label coordinates specify the left baseline. Fixed interior lines appear on both versions. The new PDFs use standard Helvetica and Helvetica Bold, with 9 pt labels. PNGs are 1.5× PDF renders. Each student or teacher PDF combines six single pages in the same language, paper size and order. Print at actual size and check the 50 mm rule.
