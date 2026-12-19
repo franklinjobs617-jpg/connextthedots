@@ -1,5 +1,6 @@
 "use client";
 
+import CompassWorksheet from "@/components/CompassWorksheet";
 import CompareLineWork from "@/components/CompareLineWork";
 import ResourceShare from "@/components/ResourceShare";
 import Link from "next/link";
@@ -365,7 +366,10 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                                 <p className="text-base sm:text-lg text-slate-300 leading-7 mb-4 max-w-xl">
                                     {c.heroBody}
                                 </p>
-                                {locale === "en" && <PuzzleShortcuts />}
+                                {locale === "en" && <>
+                                    <PuzzleShortcuts />
+                                    <a className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-200 underline underline-offset-4" href="#compass-300">Prefer one continuous line? Try the 300-dot compass rose</a>
+                                </>}
                                 <p className="text-xs text-slate-500 mb-6">{c.lastUpdatedLabel}</p>
                                 {quickDownloads}
                                 <div className="flex flex-wrap gap-3 mb-2">
@@ -414,6 +418,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                     </div>
                 </section>
 
+                {locale === "en" && <CompassWorksheet language="en" />}
                 {worksheets}
                 {locale === "en" && <AdultNumberedChallenges sheetIds={adultDiscoverySheetIds} featured={<ClockTowerWorksheet />} />}
 

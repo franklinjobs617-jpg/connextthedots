@@ -537,6 +537,10 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                     </p>
                 )}
                 {locale === "en" && <AdultNumberedChallenges legacyAnchor={false} />}
+                {locale === "fr" && <p className="mx-auto max-w-6xl px-4 pt-6 leading-7 sm:px-6">
+                    <Link prefetch={false} className="font-bold text-teal-800 underline underline-offset-4" href="/fr/connect-the-dots-1-to-300/">Points à relier de 1 à 300 – la rose des vents</Link>
+                    {" "}· Un seul tracé, avec la fiche et le corrigé en français.
+                </p>}
                 {locale === "en" ? <ExtremePrintable /> : <LocalizedMoonMoth locale={locale} />}
                 <LocalizedWorksheetCards locale={locale} />
                 <OriginalWorksheetCards locale={locale} />
