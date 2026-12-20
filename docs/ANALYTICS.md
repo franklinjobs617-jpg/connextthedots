@@ -107,3 +107,37 @@ Whether consent is handled by hosting infrastructure, a tag-manager setting, geo
 ## Repository-verifiable event taxonomy recommendation status
 
 No formal taxonomy document exists in the repository. Consequently, names, parameter definitions, owners, and versioning beyond the six generator event call sites are **Unknown**. This statement documents the gap only; it does not assume a desired future implementation.
+
+## Generator follow-up (2026-12-20)
+
+This section supersedes the older generator-event notes above for the #59 follow-up.
+The six custom dimensions in GA4 property 503027469 were registered on 2026-12-20.
+Historical event parameters are not retroactively reportable as custom dimensions.
+The event taxonomy below describes this candidate, not a verified production deployment.
+
+| Event | Meaning |
+|---|---|
+| `user_upload_image` | Valid image selection or explicit retry; input_source and processing_mode included. |
+| `generator_preview_ready` | At least two rendered dots, including manual recovery. An opened image alone is not ready. |
+| `generator_processing_error` | Processing attempt failed, including no_outline; a later successful manual recovery can occur in the same upload. |
+| `generator_processing_cancelled` | Pending processing attempt abandoned through navigation, replacement or reset. |
+| `download_result` | Valid export request, not completed download. |
+| `generator_export_dispatched` | Blob/anchor or PDF save command handed to browser; does not prove disk write. |
+| `generator_export_error` | Export encoding or dispatch failed. |
+
+Dimensions: input_source (upload, sample, or other export); processing_mode
+(standard, standard_retry, local_retry, manual_retry, manual_recovery);
+processing_stage (dependency, decode, photo, detect, no_outline, manual);
+photo_step (request, response, sketch); photo_failure (service, timeout, network,
+processing); elapsed_bucket (under_1s, 1_3s, 3_10s, 10s_plus). Manual recovery
+after a failed automatic outline has no new file selection and may generate both an
+error and a preview for the same upload attempt. It records time from recovery
+availability to two manually placed dots, not the automatic-processing duration.
+
+Analyze by GA4 device category, OS, page path/locale and input source.
+Exclude partial days, deployment day and known test traffic. For true
+same-session ordered rates, count unique sessions with upload followed by preview
+followed by dispatch, and separate sessions with at least one processing error.
+Event-count ratios and user-level funnels are proxies, never session conversion.
+No persistent image IDs or new image data in analytics; editor-local attempt counters
+reset on reload and are not GA session IDs. Do not register them as custom dimensions.

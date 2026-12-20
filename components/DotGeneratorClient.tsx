@@ -37,7 +37,7 @@ interface Config {
 }
 
 interface State {
-  originalImage: HTMLImageElement | null;
+  originalImage: HTMLCanvasElement | null;
   internalHintImage: HTMLCanvasElement | null;
   dots: Point[];
   history: Point[][];
@@ -97,6 +97,9 @@ export default function DotGeneratorClient({
       return copy[localeRef.current] ?? copy.en;
     };
     let localOnly = false;
+    let manualOnly = false;
+    let manualRecoveryStarted: number | null = null;
+    let exportInProgress = false;
     let photoController: AbortController | null = null;
     let detectionTimer: ReturnType<typeof setTimeout> | undefined;
     const DEFAULT_CONFIG: Config = {
@@ -146,15 +149,17 @@ export default function DotGeneratorClient({
     // In-memory counters reset with the editor. No filenames, image data, IDs,
     // referrers, free text or exception messages are added to these events.
     type InputSource = "upload" | "sample";
+    type ProcessingMode = "standard" | "standard_retry" | "local_retry" | "manual_retry" | "manual_recovery";
+    const retryMode = (mode: ProcessingMode): ProcessingMode => mode === "standard" ? "standard_retry" : mode;
     type ProcessingAttempt = {
       started: number;
       photoStep?: "request" | "response" | "sketch";
       failure?: "service" | "timeout" | "network";
-      stage: "dependency" | "decode" | "photo" | "detect" | "no_outline";
+      stage: "dependency" | "decode" | "photo" | "detect" | "no_outline" | "manual";
     };
     let uploadNumber = 0;
     let exportNumber = 0;
-    let currentUpload: { input_source: InputSource; upload_attempt: number } | null = null;
+    let currentUpload: { input_source: InputSource; upload_attempt: number; processing_mode: ProcessingMode } | null = null;
     let pendingUpload: ProcessingAttempt | null = null;
     const elapsedBucket = (started: number) => {
       const ms = performance.now() - started;
@@ -167,7 +172,6 @@ export default function DotGeneratorClient({
       trackEvent(`generator_${result}`, {
         ...currentUpload,
         processing_stage: stage,
-        processing_mode: localOnly ? "local_retry" : "standard",
         ...(stage === "photo" && { photo_step: photoStep, photo_failure: failure ?? "processing" }),
         elapsed_bucket: elapsedBucket(started),
       });
@@ -268,7 +272,7 @@ export default function DotGeneratorClient({
     };
 
     const clearWorkflowError = () => getEl("generator-workflow-status")?.remove();
-    const showWorkflowError = (message: string, retry: () => void, local?: () => void) => {
+    const showWorkflowError = (message: string, retry: () => void, local?: () => void, manual?: () => void) => {
       clearWorkflowError();
       const panel = document.createElement("div");
       panel.id = "generator-workflow-status";
@@ -291,6 +295,15 @@ export default function DotGeneratorClient({
         fallback.addEventListener("click", local, { once: true });
         panel.append(fallback);
       }
+      if (manual) {
+        const fallback = document.createElement("button");
+        fallback.type = "button";
+        fallback.id = "generator-manual-retry";
+        fallback.className = "mt-3 block min-h-11 w-full rounded-lg border border-blue-700 bg-white px-3 py-2 font-bold text-blue-800";
+        fallback.textContent = ui().manualRetry;
+        fallback.addEventListener("click", manual, { once: true });
+        panel.append(fallback);
+      }
       button.classList.add("min-h-11");
       panel.append(button);
       getEl("hero-upload-btn")?.before(panel);
@@ -301,7 +314,7 @@ export default function DotGeneratorClient({
 
     const updateDownloads = () => {
       [sidebarPngBtn, sidebarPdfBtn, mobilePngBtn, mobilePdfBtn].forEach((button) => {
-        if (button instanceof HTMLButtonElement) button.disabled = processing || state.dots.length < 2;
+        if (button instanceof HTMLButtonElement) button.disabled = processing || exportInProgress || state.dots.length < 2;
       });
     };
     const toggleLoader = (show: boolean, text: string = ui().processing) => {
@@ -344,6 +357,44 @@ export default function DotGeneratorClient({
       }
     };
 
+    // Bound the photo service payload without changing small source files or export size.
+    const boundedSource = (img: HTMLImageElement) => {
+      const size = Math.max(img.naturalWidth, img.naturalHeight);
+      if (!size) throw new Error("Empty image");
+      const scale = Math.min(1, 2000 / size);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("No image context");
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    };
+    const canvasBlob = (canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("Image encoding timed out")), 15000);
+        try {
+          canvas.toBlob(blob => {
+            clearTimeout(timer);
+            if (blob?.size) resolve(blob);
+            else reject(new Error("Image encoding failed"));
+          }, type, quality);
+        } catch (error) {
+          clearTimeout(timer);
+          reject(error);
+        }
+      });
+    const photoPayload = async (file: File, img: HTMLImageElement) => {
+      if (Math.max(img.naturalWidth, img.naturalHeight) <= 2000 && file.size <= 5 * 1024 * 1024) return file;
+      const canvas = boundedSource(img);
+      try {
+        const type = /image\/(jpeg|heic|heif)/i.test(file.type) ? "image/jpeg" : "image/png";
+        const blob = await canvasBlob(canvas, type, 0.92);
+        return new File([blob], type === "image/jpeg" ? "photo.jpg" : "photo.png", { type: blob.type });
+      } finally {
+        canvas.width = canvas.height = 0;
+      }
+    };
     const removeBackgroundApi = async (file: File, attempt: ProcessingAttempt) => {
       const formData = new FormData();
       formData.append("file", file);
@@ -377,8 +428,8 @@ export default function DotGeneratorClient({
       );
 
       let canvas = document.createElement("canvas");
-      canvas.width = imgEl.width * scaleToFit;
-      canvas.height = imgEl.height * scaleToFit;
+      canvas.width = Math.max(1, Math.round(imgEl.width * scaleToFit));
+      canvas.height = Math.max(1, Math.round(imgEl.height * scaleToFit));
       let ctx2 = canvas.getContext("2d");
       if (!ctx2) throw new Error("Could not get context");
       ctx2.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
@@ -398,8 +449,8 @@ export default function DotGeneratorClient({
         }
 
         let padPercent = SKETCH_CONFIG.Padding / 100;
-        let targetW = Math.floor(origW * (1 - padPercent));
-        let targetH = Math.floor(origH * (1 - padPercent));
+        let targetW = Math.max(1, Math.floor(origW * (1 - padPercent)));
+        let targetH = Math.max(1, Math.floor(origH * (1 - padPercent)));
         let offsetX = Math.floor((origW - targetW) / 2);
         let offsetY = Math.floor((origH - targetH) / 2);
 
@@ -511,21 +562,12 @@ export default function DotGeneratorClient({
         const outputCanvas = document.createElement("canvas");
         cv.imshow(outputCanvas, finalSketch);
 
-        return new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error("Sketch encoding timed out")), 10000);
-          outputCanvas.toBlob((blob) => {
-            clearTimeout(timeout);
-            if (blob) {
-              resolve(
-                new File([blob], "processed_sketch.png", { type: "image/png" })
-              );
-            } else {
-              reject(new Error("Sketch encoding failed"));
-            }
-          }, "image/png");
-        });
+        return canvasBlob(outputCanvas, "image/png")
+          .then(blob => new File([blob], "processed_sketch.png", { type: "image/png" }))
+          .finally(() => { outputCanvas.width = outputCanvas.height = 0; });
       } finally {
         mats.reverse().forEach(mat => mat.delete());
+        canvas.width = canvas.height = 0;
       }
     };
 
@@ -567,6 +609,8 @@ export default function DotGeneratorClient({
       finishUpload("processing_cancelled");
       currentUpload = null;
       localOnly = false;
+      manualOnly = false;
+      manualRecoveryStarted = null;
       photoController?.abort();
       clearTimeout(detectionTimer);
       state.draggedDotIndex = -1;
@@ -576,8 +620,10 @@ export default function DotGeneratorClient({
       getEl("generator-example-progress")?.remove();
       if (debounceTimer) clearTimeout(debounceTimer);
       toggleLoader(false);
+      if (state.originalImage) state.originalImage.width = state.originalImage.height = 0;
       state.originalImage = null;
       state.internalHintImage = null;
+      setAutomaticControls(true);
       state.dots = [];
       state.history = [];
       redraw();
@@ -590,32 +636,50 @@ export default function DotGeneratorClient({
       const img = decoded ?? await loadImageEl(file);
       try {
         if (requestId !== operationId) return;
-        state.originalImage = img;
-        const scale = 2000 / Math.max(img.naturalWidth, img.naturalHeight);
-        drawCanvas.width = Math.floor(img.naturalWidth * scale);
-        drawCanvas.height = Math.floor(img.naturalHeight * scale);
+        state.originalImage = boundedSource(img);
+        const scale = 2000 / Math.max(state.originalImage.width, state.originalImage.height);
+        drawCanvas.width = Math.max(1, Math.floor(state.originalImage.width * scale));
+        drawCanvas.height = Math.max(1, Math.floor(state.originalImage.height * scale));
         state.dots = [];
         state.history = [];
         state.internalHintImage = null;
+        if (manualOnly) {
+          setAutomaticControls(false);
+          state.config.hint = "trace";
+          hintRadios.forEach(r => { if (r instanceof HTMLInputElement) r.checked = r.value === "trace"; });
+          thicknessContainer?.classList.add("hidden");
+          toolAdd?.click();
+          saveHistory();
+          redraw();
+          toggleLoader(false);
+          updateDotCountUI();
+          return "manual";
+        }
         if (state.config.hint === "internal" && cvReady) {
           state.internalHintImage = generateInternalHintImage();
         }
         redraw();
         return runAutoDetect();
       } finally {
-        if (!decoded) URL.revokeObjectURL(img.src);
+        if (!decoded) { URL.revokeObjectURL(img.src); img.src = ""; }
       }
     };
 
-    const handleFile = async (file: File, inputSource: InputSource = "upload", useOriginal = false) => {
-      if (!file || !file.type.startsWith("image/")) {
+    const setAutomaticControls = (enabled: boolean) => {
+      [dotCountSlider, pointsMinusBtn, pointsPlusBtn, ...presetButtons].forEach(element => {
+        if (element instanceof HTMLInputElement || element instanceof HTMLButtonElement) element.disabled = !enabled;
+      });
+    };
+    const handleFile = async (file: File, inputSource: InputSource = "upload", mode: ProcessingMode = "standard") => {
+      if (!file || (!file.type.startsWith("image/") && !(file.type === "" && /\.(?:png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(file.name)))) {
         toggleLoader(false);
         return showTip(ui().invalidFile, "error");
       }
 
       resetState();
-      localOnly = useOriginal;
-      currentUpload = { input_source: inputSource, upload_attempt: ++uploadNumber };
+      manualOnly = mode === "manual_retry";
+      localOnly = mode === "local_retry" || manualOnly;
+      currentUpload = { input_source: inputSource, upload_attempt: ++uploadNumber, processing_mode: mode };
       const attempt: ProcessingAttempt = { started: performance.now(), stage: "dependency" };
       pendingUpload = attempt;
       trackEvent("user_upload_image", {
@@ -630,7 +694,7 @@ export default function DotGeneratorClient({
       let sourceImage: HTMLImageElement | null = null;
 
       try {
-        if (typeof window.cv === "undefined" || !cvReady) {
+        if (!manualOnly && (typeof window.cv === "undefined" || !cvReady)) {
           await loadOpenCv();
         }
 
@@ -639,7 +703,7 @@ export default function DotGeneratorClient({
         toggleLoader(true, ui().openingImage);
         sourceImage = await loadImageEl(file);
         if (requestId !== operationId) return;
-        const isPhoto = !useOriginal && detectIsPhoto(sourceImage);
+        const isPhoto = !localOnly && detectIsPhoto(sourceImage);
         let fileToProcess: File | Blob = file;
 
         if (isPhoto) {
@@ -647,8 +711,13 @@ export default function DotGeneratorClient({
           toggleLoader(true, ui().removingBackground);
           try {
             attempt.photoStep = "request";
-            const noBgBlob = await removeBackgroundApi(file, attempt);
+            const payload = await photoPayload(file, sourceImage);
             if (requestId !== operationId) return;
+            const noBgBlob = await removeBackgroundApi(payload, attempt);
+            if (requestId !== operationId) return;
+            URL.revokeObjectURL(sourceImage.src);
+            sourceImage.src = "";
+            sourceImage = null;
             toggleLoader(true, ui().refiningSketch);
             attempt.photoStep = "response";
             const noBgImg = await loadImageEl(noBgBlob);
@@ -658,6 +727,7 @@ export default function DotGeneratorClient({
               fileToProcess = await applyHighDefSketchLogic(noBgImg);
             } finally {
               URL.revokeObjectURL(noBgImg.src);
+              noBgImg.src = "";
             }
           } catch (err) {
             if (requestId !== operationId) return;
@@ -667,12 +737,18 @@ export default function DotGeneratorClient({
         }
 
         if (requestId !== operationId) return;
-        attempt.stage = "detect";
+        attempt.stage = manualOnly ? "manual" : "detect";
         toggleLoader(true, ui().creatingDots);
-        const detection = await loadFileToCanvas(fileToProcess, requestId, isPhoto ? undefined : sourceImage);
+        const detection = await loadFileToCanvas(fileToProcess, requestId, isPhoto ? undefined : sourceImage ?? undefined);
         if (requestId !== operationId) return;
+        if (detection === "manual") return; // Wait for two actual dots, not just an opened image.
         if (detection === "no_outline") attempt.stage = "no_outline";
-        finishUpload(detection === "ready" && ctx ? "preview_ready" : "processing_error");
+        if (detection === "ready" && ctx) {
+          finishUpload("preview_ready");
+        } else {
+          finishUpload("processing_error");
+          if (state.originalImage) manualRecoveryStarted = performance.now();
+        }
       } catch (e) {
         console.error("DEBUG - Global Workflow Error:", e);
         if (requestId !== operationId) return;
@@ -685,16 +761,19 @@ export default function DotGeneratorClient({
           : ui().imageFailed;
         showWorkflowError(
           message,
-          () => { void handleFile(file, inputSource, useOriginal); },
-          attempt.stage === "photo" ? () => { void handleFile(file, inputSource, true); } : undefined
+          () => { void handleFile(file, inputSource, retryMode(mode)); },
+          attempt.stage === "photo" ? () => { void handleFile(file, inputSource, "local_retry"); } : undefined,
+          mode !== "manual_retry" && (attempt.stage === "dependency" || attempt.stage === "photo" || attempt.stage === "detect")
+            ? () => { void handleFile(file, inputSource, "manual_retry"); }
+            : undefined
         );
       } finally {
-        if (sourceImage) URL.revokeObjectURL(sourceImage.src);
+        if (sourceImage) { URL.revokeObjectURL(sourceImage.src); sourceImage.src = ""; }
       }
     };
 
     const runAutoDetect = (): "ready" | "no_outline" | undefined => {
-      if (!state.originalImage || !drawCanvas) return;
+      if (!state.originalImage || !drawCanvas || manualOnly) return;
       const cv = window.cv;
       if (typeof cv === "undefined" || !cvReady) {
         toggleLoader(false);
@@ -897,8 +976,9 @@ export default function DotGeneratorClient({
 
     const generateInternalHintImage = (): HTMLCanvasElement | null => {
       const cv = window.cv;
-      if (!state.originalImage || typeof cv === "undefined" || !cvReady)
+      if (!state.originalImage || manualOnly || typeof cv === "undefined" || !cvReady)
         return null;
+      const mats: any[] = [];
       try {
         const tempCanvas = document.createElement("canvas");
         const w = drawCanvas!.width,
@@ -912,11 +992,11 @@ export default function DotGeneratorClient({
         tCtx.fillRect(0, 0, w, h);
         tCtx.drawImage(state.originalImage, 0, 0, w, h);
 
-        let src = cv.matFromImageData(tCtx.getImageData(0, 0, w, h));
-        let gray = new cv.Mat(),
-          binary = new cv.Mat(),
-          contours = new cv.MatVector(),
-          hierarchy = new cv.Mat();
+        const src = cv.matFromImageData(tCtx.getImageData(0, 0, w, h)); mats.push(src);
+        const gray = new cv.Mat(); mats.push(gray);
+        const binary = new cv.Mat(); mats.push(binary);
+        const contours = new cv.MatVector(); mats.push(contours);
+        const hierarchy = new cv.Mat(); mats.push(hierarchy);
 
         cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY, 0);
         cv.threshold(
@@ -948,15 +1028,12 @@ export default function DotGeneratorClient({
         outputCanvas.height = h;
         cv.imshow(outputCanvas, src);
 
-        src.delete();
-        gray.delete();
-        binary.delete();
-        contours.delete();
-        hierarchy.delete();
         return outputCanvas;
       } catch (e) {
         console.error("Internal Lines Error:", e);
         return null;
+      } finally {
+        mats.reverse().forEach(mat => mat.delete());
       }
     };
 
@@ -1079,7 +1156,7 @@ export default function DotGeneratorClient({
         notice.id = "generator-editor-note";
         notice.className = "px-4 py-3 text-sm bg-amber-50 text-amber-950 relative z-10";
         notice.setAttribute("role", "status");
-        notice.textContent = recoveryCopy()[1];
+        notice.textContent = manualOnly ? ui().manualInstructions : recoveryCopy()[1];
         drawCanvas.parentElement?.before(notice);
       }
       if (dotCountDisplay) {
@@ -1088,9 +1165,10 @@ export default function DotGeneratorClient({
     };
 
     const handleInputStart = (e: MouseEvent | TouchEvent) => {
-      if (!state.originalImage || !drawCanvas) return;
+      if (!state.originalImage || !drawCanvas || processing) return;
       if (e.type === "touchstart") (e as TouchEvent).preventDefault();
       const pos = getEventPos(e);
+      if (pos.x < 0 || pos.y < 0 || pos.x > drawCanvas.width || pos.y > drawCanvas.height) return;
       const scale = Math.max(1, drawCanvas.width / 1000);
       const hitRadius = state.config.dotRadius * scale + 20 * scale;
       const idx = state.dots.findIndex(
@@ -1110,13 +1188,29 @@ export default function DotGeneratorClient({
         saveHistory();
         redraw();
         updateDotCountUI();
+        if (state.dots.length >= 2 && currentUpload) {
+          if (manualOnly && pendingUpload) {
+            finishUpload("preview_ready");
+          } else if (manualRecoveryStarted !== null) {
+            currentUpload.processing_mode = "manual_recovery";
+            trackEvent("generator_preview_ready", {
+              ...currentUpload, processing_stage: "manual",
+              elapsed_bucket: elapsedBucket(manualRecoveryStarted),
+            });
+            manualRecoveryStarted = null;
+          }
+        }
       }
     };
 
     const handleInputMove = (e: MouseEvent | TouchEvent) => {
       if (state.activeTool === "move" && state.draggedDotIndex !== -1) {
         if (e.type === "touchmove") (e as TouchEvent).preventDefault();
-        state.dots[state.draggedDotIndex] = getEventPos(e);
+        const pos = getEventPos(e);
+        if (drawCanvas) state.dots[state.draggedDotIndex] = {
+          x: Math.max(0, Math.min(drawCanvas.width, pos.x)),
+          y: Math.max(0, Math.min(drawCanvas.height, pos.y)),
+        };
         redraw();
       }
     };
@@ -1214,7 +1308,7 @@ export default function DotGeneratorClient({
           } ${ui().dotsUnit}`;
       });
       dotCountSlider.addEventListener("change", () => {
-        if (typeof window.cv !== "undefined" && state.originalImage) {
+        if (!manualOnly && typeof window.cv !== "undefined" && state.originalImage) {
           toggleLoader(true, ui().updatingDots);
           scheduleDetection();
         }
@@ -1360,7 +1454,7 @@ export default function DotGeneratorClient({
             <div class="flex justify-between items-start mb-2">
                 <h4 class="font-bold text-brand-blue flex items-center gap-2">
                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-                    ${ui().downloadComplete}
+                    ${ui().downloadDispatched}
                 </h4>
                 <button id="close-toast" class="text-slate-400 hover:text-white"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
@@ -1386,7 +1480,7 @@ export default function DotGeneratorClient({
     };
     // Share and download render the same current editor state, including visible hints.
     const exportSnapshot = () => {
-      if (processing) return "busy";
+      if (processing || exportInProgress) return "busy";
       if (!state.originalImage || !drawCanvas || state.dots.length < 2) return "not_ready";
       // Flush pending hint/line-thickness changes before taking the export snapshot.
       if (debounceTimer) {
@@ -1465,6 +1559,9 @@ export default function DotGeneratorClient({
       if (canvas === "busy") return showTip(ui().waitCurrent);
       if (canvas === "not_ready") return showTip(ui().needDots, "error");
 
+      exportInProgress = true;
+      updateDownloads();
+      const exportOperationId = operationId;
       const activeBtn = event?.currentTarget as HTMLButtonElement | null;
       const originalText = activeBtn ? activeBtn.innerHTML : "";
 
@@ -1488,7 +1585,7 @@ export default function DotGeneratorClient({
 
       try {
         if (fmt === "png") {
-          await new Promise<void>((resolve, reject) => {
+          {
             // ★ 核心逻辑：离屏渲染加水印
             let exportCanvas = canvas;
 
@@ -1499,7 +1596,8 @@ export default function DotGeneratorClient({
               exportCanvas.height = canvas.height;
               const exportCtx = exportCanvas.getContext("2d");
 
-              if (exportCtx) {
+              if (!exportCtx) throw new Error("PNG export context unavailable");
+              {
                 // 1. 把原画板的内容复制过来
                 exportCtx.drawImage(canvas, 0, 0);
 
@@ -1520,26 +1618,24 @@ export default function DotGeneratorClient({
             }
 
             // ★ 从带水印的临时 Canvas (或原 Canvas) 下载
-            exportCanvas.toBlob((blob) => {
-              if (!blob) return reject(new Error("PNG export failed"));
+            try {
+              const blob = await canvasBlob(exportCanvas, "image/png");
+              if (exportOperationId !== operationId) throw new Error("Export cancelled");
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
               try {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                try {
-                  link.download = `connect-dots-${Date.now()}.png`;
-                  link.href = url;
-                  document.body.appendChild(link);
-                  link.click();
-                } finally {
-                  link.remove();
-                  setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }
-                resolve();
-              } catch (error) {
-                reject(error);
+                link.download = `connect-dots-${Date.now()}.png`;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+              } finally {
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 30000);
               }
-            }, "image/png");
-          });
+            } finally {
+              if (exportCanvas !== canvas) exportCanvas.width = exportCanvas.height = 0;
+            }
+          }
         } else if (fmt === "pdf") {
           const doc = worksheetPdf(canvas);
           await doc.save("connect-dots.pdf", { returnPromise: true });
@@ -1550,15 +1646,14 @@ export default function DotGeneratorClient({
         console.error("Download failed:", err);
         return showTip(ui().downloadFailed, "error");
       } finally {
-        if (activeBtn) {
-          updateDownloads();
-          activeBtn.innerHTML = originalText;
-        }
+        exportInProgress = false;
+        if (activeBtn) activeBtn.innerHTML = originalText;
+        updateDownloads();
       }
       // The browser owns the download from here. Disk writes and school
       // download policies cannot be observed by the page.
       trackEvent("generator_export_dispatched", { ...exportAttempt, elapsed_bucket: elapsedBucket(exportStarted) });
-      if (!offerAdvent(fmt)) setTimeout(showUpsellTip, 1500);
+      if (exportOperationId === operationId && !offerAdvent(fmt)) setTimeout(showUpsellTip, 1500);
     };
 
     const saveToGallery = async () => {
@@ -1932,7 +2027,7 @@ export default function DotGeneratorClient({
             }
           }
 
-          if (state.originalImage && typeof window.cv !== "undefined") {
+          if (!manualOnly && state.originalImage && typeof window.cv !== "undefined") {
             toggleLoader(true, ui().updating);
             scheduleDetection();
           } else {
@@ -2064,7 +2159,10 @@ export default function DotGeneratorClient({
       getEl("hero-upload-btn")?.before(progress);
       toggleLoader(true, ui().loadingExample);
       try {
-        const res = await fetch(src, { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(src, { cache: "no-store", signal: controller.signal })
+          .finally(() => clearTimeout(timer));
         if (!res.ok) throw new Error("Example unavailable");
         const blob = await res.blob();
         if (requestId !== operationId) return;
