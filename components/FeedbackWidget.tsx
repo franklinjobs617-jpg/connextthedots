@@ -317,7 +317,8 @@ export default function FeedbackWidget() {
   // Keep feedback in flow on narrow screens with worksheet download controls.
   const inlineOnMobile =
     /^\/(?:en\/)?(?:dot-to-dot-printable|connect-the-dots-for-adults|connect-the-dots-1-to-100|printable-connect-the-dots|alphabet-dot-to-dot)\/?$/.test(pathname)
-    || /^\/fr\/printable-connect-the-dots\/?$/.test(pathname);
+    || /^\/fr\/printable-connect-the-dots\/?$/.test(pathname)
+    || /^\/de\/connect-the-dots-1-to-500\/?$/.test(pathname);
   // The owl worksheets have controls in both columns. Float only when the
   // 72rem page has room for the 18rem nudge and its 1.5rem inset in the gutter.
   const isOwlWorksheet = /^\/(?:es|it)\/connect-the-dots-for-adults\/?$/.test(pathname);
