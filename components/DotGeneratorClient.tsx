@@ -65,9 +65,6 @@ export default function DotGeneratorClient({
   const router = useRouter();
   const userRef = useRef(user);
   const localeRef = useRef(locale);
-  // Use lossless PNG compression for the sharing-enabled editor only.
-  const compactPdf = useRef(!!sharePdfRef);
-  useEffect(() => { compactPdf.current = !!sharePdfRef; }, [sharePdfRef]);
   const buildShareFile = useRef<(() => File) | null>(null);
 
   // Changing the caller's ref must not initialize a new editor or replace its state.
@@ -1504,10 +1501,12 @@ export default function DotGeneratorClient({
       });
       const pdfW = doc.internal.pageSize.getWidth();
       const pdfH = doc.internal.pageSize.getHeight();
-      const ratio = Math.min(
-        pdfW / canvas.width,
-        pdfH / canvas.height
-      );
+      // Keep the worksheet clear of unprintable edges and the free-plan credit.
+      const margin = 10;
+      const showCredit = !hasPremiumPlan();
+      const contentW = pdfW - 2 * margin;
+      const contentH = pdfH - 2 * margin - (showCredit ? 8 : 0);
+      const ratio = Math.min(contentW / canvas.width, contentH / canvas.height);
       const w = canvas.width * ratio;
       const h = canvas.height * ratio;
 
@@ -1515,21 +1514,21 @@ export default function DotGeneratorClient({
         canvas.toDataURL("image/png"),
         "PNG",
         (pdfW - w) / 2,
-        (pdfH - h) / 2,
+        margin + (contentH - h) / 2,
         w,
         h,
         undefined,
-        compactPdf.current ? "FAST" : "NONE"
+        "FAST" // Lossless PNG compression for localized downloads as well as shares.
       );
 
       // 免费 PDF 保留网站页脚署名
-      if (!hasPremiumPlan()) {
-        doc.setFontSize(20);
-        doc.setTextColor(150, 150, 150);
+      if (showCredit) {
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
         doc.text(
           "Created by ConnectTheDotsPrintable.online",
           pdfW / 2,
-          pdfH - 5,
+          pdfH - margin - 1,
           { align: "center" }
         );
       }
