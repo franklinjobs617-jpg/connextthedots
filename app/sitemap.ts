@@ -107,6 +107,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const adventLanguages = { en: baseUrl + calendarUrl("en"), es: baseUrl + calendarUrl("es") };
     const adventUrls = Object.values(adventLanguages).map(url => ({ url, alternates: { languages: adventLanguages } }));
     return [...adventUrls, ...staticUrls, ...localCollections, {
+        url: baseUrl + '/de/connect-the-dots-1-to-500/',
+        changeFrequency: 'monthly',
+        priority: 0.6,
+    }, {
         url: baseUrl + '/fr/connect-the-dots-1-to-300/',
         changeFrequency: 'monthly',
         priority: 0.6,

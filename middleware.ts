@@ -33,6 +33,11 @@ export default function middleware(request: NextRequest) {
   const hundredMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?connect-the-dots-1-to-100\/?$/);
   const alphabetMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?alphabet-dot-to-dot\/?$/);
   const skipMatch = request.nextUrl.pathname.match(/^\/(?:(en|de|es|pt|fr|it|nl)\/)?skip-counting-dot-to-dot\/?$/);
+  // This print format and worksheet are only available in German.
+  if (/^\/(?:(?:en|de|es|pt|fr|it|nl)\/)?connect-the-dots-1-to-500\/?$/.test(request.nextUrl.pathname)) {
+    if (!request.nextUrl.pathname.startsWith('/de/')) return new NextResponse(null, { status: 404 });
+    return handleEnglishSheet(request);
+  }
   // The 300-dot worksheet has a standalone French page only.
   if (/^\/(?:(?:en|de|es|pt|fr|it|nl)\/)?connect-the-dots-1-to-300\/?$/.test(request.nextUrl.pathname)) {
     if (!request.nextUrl.pathname.startsWith('/fr/')) return new NextResponse(null, { status: 404 });
