@@ -1,3 +1,4 @@
+import { referenceItem } from "./reference-art";
 // lib/printables-data-es.ts
 import generatedStandalonePrintablesJson from "./generated-standalone-printables.json";
 
@@ -52,7 +53,6 @@ interface CustomDetails {
     solutionAltText?: string;
     popularity?: number;
     detailPage?: string;
-    [key: string]: any;
 }
 
 export function createPrintableItem(
@@ -272,31 +272,11 @@ export const printablesData: Record<string, PrintableItem[]> = {
     ],
     hard: [
         ...(generatedByDifficulty.Hard || []),
-        createPrintableItem(
-            'mountain-landscape-html-original', 'Paisaje de Montaña',
-            '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots.avif',
-            '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots-solution.avif',
-            {
-                difficulty: 'Hard', tagColor: 'bg-orange-600',
-                dotRange: [100, 200], category: ['Naturaleza', 'Paisajes'], ageRecommendation: '12+ años', popularity: 60,
-                description: 'Dibujo de unir puntos avanzado de un paisaje montañoso para adultos. Descubre una vista escénica.',
-                detailPage: '/printables/adults',
-            }
-        ),
+        referenceItem("mountain", "es"),
     ],
     extreme: [
         ...(generatedByDifficulty.Extreme || []),
-        createPrintableItem(
-            'extreme-mandala-html-original', 'Mandala Extremo',
-            '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots.avif',
-            '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots-solution.avif',
-            {
-                difficulty: 'Extreme', tagColor: 'bg-red-700',
-                dotRange: [200, 300], category: ['Abstracto', 'Arte'], ageRecommendation: 'Adultos', popularity: 50,
-                description: 'Diseño de mandala complejo de dificultad extrema para adultos. Un verdadero desafío intrincado.',
-                detailPage: '/printables/hard',
-            }
-        ),
+        referenceItem("mandala", "es"),
     ]
 };
 

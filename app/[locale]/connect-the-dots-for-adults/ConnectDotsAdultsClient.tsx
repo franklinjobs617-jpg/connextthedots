@@ -91,8 +91,8 @@ const copy: Record<string, LocaleCopy> = {
         signingIn: "Signing in…",
         creditsLeft: (n) => `${n} credits left`,
         noCreditsLeft: "No credits left",
-        featuredTitle: "Featured Extreme & Hard Puzzles",
-        featuredSub: "Hand-picked high-detail puzzles for adults. More are added regularly — for now, here are our top picks by difficulty.",
+        featuredTitle: "Line art for coloring",
+        featuredSub: "Print these two finished outlines for coloring or tracing. They have no numbered dots.",
         featuredEmpty: "New extreme puzzles are on the way — in the meantime, use the generator above to create your own.",
         browseLibrary: "Browse the full printable library →",
         difficultyTitle: "Difficulty at a Glance",
@@ -226,7 +226,7 @@ const englishL1Copy: Partial<LocaleCopy> = {
     featuredTitle: "Reference line art — not numbered worksheets",
     toolBoxTitle: "Make a puzzle from your own image",
     signInCta: "AI generation: sign in for credits",
-    featuredSub: "Mountain and Mandala currently provide reference line art, not playable numbered worksheets. Numbered versions and matching solutions still need repair; do not treat their old catalog ranges as confirmed dot counts.",
+    featuredSub: "Print these two finished outlines for coloring or tracing. For numbered puzzles and answers, choose a worksheet above.",
     difficultySub: "Compare the numbered sequence, number spacing and outline detail when choosing a worksheet. Difficulty labels describe the intended level, not a measured completion time.",
     difficultyTable: copy.en.difficultyTable.map(row => ({ ...row, dots: row.level === "Extreme" ? "See numbered worksheets above" : "See worksheet labels", time: "Depends on worksheet" })),
     whyItems: copy.en.whyItems.map((item, i) => i === 1 ? { ...item, body: "Choose a numbered worksheet, print it at a comfortable size and work through the sequence at your own pace." } : i === 2 ? { ...item, body: "Open a worksheet detail to preview the image and use its free static downloads. Basic image upload is also available on the homepage without an account." } : item),
@@ -436,11 +436,7 @@ export default function ConnectDotsAdultsClient({ locale, featuredItems, quickDo
                         </ul> : featuredItems.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl">
                                 {featuredItems.map((item) => (
-                                    <PrintableCard key={item.id} item={locale === "en" ? {
-                                        ...item,
-                                        dotRange: "Not applicable (reference art)",
-                                        description: "Reference line art. Numbered worksheet and matching solution repair pending.",
-                                    } : item} priority={locale !== "en"} />
+                                    <PrintableCard key={item.id} item={item} priority={locale !== "en"} />
                                 ))}
                             </div>
                         ) : (

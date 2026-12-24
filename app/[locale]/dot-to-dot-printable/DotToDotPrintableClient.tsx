@@ -4,6 +4,9 @@ import ResourceShare from "@/components/ResourceShare";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Download, Pencil, Sparkles, Zap } from "lucide-react";
+import NumberedPickCard from "@/components/NumberedPickCard";
+import type { NumberedPick } from "@/lib/numbered-picks";
+import { artworkKind } from "@/lib/reference-art";
 import PrintableCard from "@/components/PrintableCard";
 import { useAuth } from "@/lib/auth-context";
 import DotGeneratorClient from "@/components/DotGeneratorClient";
@@ -12,6 +15,7 @@ import type { PrintableItem } from "@/lib/printables-data";
 type Props = {
     locale: string;
     allItems: PrintableItem[];
+    picks: NumberedPick[];
     discovery?: ReactNode;
 };
 
@@ -125,22 +129,14 @@ function getPageContent(locale: string) {
 const EXPORT_CHECKED_IDS = new Set([
     "simple-rabbit-outline", "cute-happy-rabbit", "puppy-sketch", "cute-sitting-puppy",
 ]);
-const REFERENCE_ARTWORK_IDS = new Set([
-    "6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots",
-    "7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots",
-]);
 
 function getEnglishCardItem(item: PrintableItem): PrintableItem {
-    if (REFERENCE_ARTWORK_IDS.has(item.id)) return {
-        ...item,
-        dotRange: "Not applicable (reference art)",
-        description: "Reference line art. Numbered worksheet and matching solution repair pending.",
-    };
+    if (artworkKind(item.id)) return item;
     const catalogRange = Array.isArray(item.dotRange) ? item.dotRange.join("–") : item.dotRange;
     return { ...item, dotRange: `Catalog ${catalogRange}` };
 }
 
-function buildJsonLd(items: PrintableItem[], locale: string) {
+function buildJsonLd(items: Pick<PrintableItem, "detailPage" | "title">[], locale: string) {
     const { faqItems, howToSteps } = getPageContent(locale);
     return {
         "@context": "https://schema.org",
@@ -197,7 +193,7 @@ const FILTERS = [
 ] as const;
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function DotToDotPrintableClient({ locale, allItems, discovery }: Props) {
+export default function DotToDotPrintableClient({ locale, allItems, picks, discovery }: Props) {
     const { user, login, isLoggingIn } = useAuth();
     const credits = user ? parseInt(user.credits || "0", 10) : 0;
     const [activeFilter, setActiveFilter] = useState<string>("all");
@@ -209,9 +205,11 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
         );
     }, [activeFilter, allItems]);
 
+    const filteredPicks = picks.filter(sheet => activeFilter === "all" ||
+        (activeFilter === "hard" && sheet.count <= 100) || (activeFilter === "extreme" && sheet.count > 100));
     const isL1 = locale === "en";
     const { whyItems, difficultyGuide, howToSteps, faqItems, relatedLinks } = getPageContent(locale);
-    const jsonLd = buildJsonLd(allItems, locale);
+    const jsonLd = buildJsonLd([...allItems, ...picks], locale);
 
     return (
         <>
@@ -382,7 +380,7 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
                                     Free Dot to Dot PDFs
                                 </h2>}
                                 <p className="text-sm text-slate-500 mt-1">
-                                    {displayedItems.length} {isL1 ? `catalog entries shown of ${allItems.length} · open a card to view details and downloads` : "puzzles · click any card to download"}
+                                    {displayedItems.length + filteredPicks.length} {isL1 ? `catalog entries shown of ${allItems.length + picks.length} · open a card to view details and downloads` : "puzzles · click any card to download"}
                                 </p>
                             </div>
                             {/* Difficulty filter tabs */}
@@ -404,7 +402,7 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
                         </div>
 
                         {isL1 && <p className="text-sm text-slate-600 mb-5">
-                            Catalog ranges are source labels, not independently audited point counts. “Export checked” identifies four Rabbit/Puppy samples with PDF and solution PNG evidence; independent play and print QA is still pending. Mountain and Mandala are reference line art, not numbered worksheets; their playable versions and matching answers remain unresolved.
+                            Catalog ranges are source labels, not independently audited point counts. “Export checked” identifies four Rabbit/Puppy samples with PDF and solution PNG evidence; independent play and print QA is still pending. Mountain and Mandala are unnumbered coloring pages. Use the Hard or Extreme filter for numbered puzzles with answers.
                         </p>}
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                             {displayedItems.map((item, idx) => isL1 ? (
@@ -413,6 +411,7 @@ export default function DotToDotPrintableClient({ locale, allItems, discovery }:
                                     {EXPORT_CHECKED_IDS.has(item.id) && <p className="text-xs text-slate-600 mt-2 px-1">Export checked: PDF + solution PNG</p>}
                                 </div>
                             ) : <PrintableCard key={item.id} item={item} priority={idx < 4} />)}
+                            {filteredPicks.map(sheet => <NumberedPickCard key={sheet.id} sheet={sheet} locale={locale} />)}
                         </div>
                     </div>
                 </section>

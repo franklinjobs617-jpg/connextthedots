@@ -32,7 +32,6 @@ interface CustomDetails {
   solutionAltText?: string;
   popularity?: number;
   detailPage?: string;
-  [key: string]: any;
 }
 
 export function createPrintableItem(
@@ -331,80 +330,8 @@ export const printablesData: Record<string, PrintableItem[]> = {
       }
     ),
   ],
-  hard: [
-    createPrintableItem(
-      "dragon-flight",
-      "Vol du Dragon",
-      "hard-dragon-flight-connect-the-dots-puzzle-1-80-numbers.webp",
-      "hard-dragon-flight-connect-the-dots-solution.webp",
-      {
-        difficulty: "Hard",
-        tagColor: "bg-purple-600",
-        dotRange: [1, 80],
-        category: ["Fantaisie", "Créatures"],
-        ageRecommendation: "9-12 ans",
-        popularity: 91,
-      }
-    ),
-    createPrintableItem(
-      "eagle-soaring",
-      "Aigle en Vol",
-      "hard-eagle-soaring-connect-the-dots-puzzle-1-75-numbers.webp",
-      "hard-eagle-soaring-connect-the-dots-solution.webp",
-      {
-        difficulty: "Hard",
-        tagColor: "bg-purple-600",
-        dotRange: [1, 75],
-        category: ["Animaux", "Oiseaux"],
-        ageRecommendation: "9-12 ans",
-        popularity: 86,
-      }
-    ),
-    createPrintableItem(
-      "pirate-ship",
-      "Navire Pirate",
-      "hard-pirate-ship-connect-the-dots-puzzle-1-85-numbers.webp",
-      "hard-pirate-ship-connect-the-dots-solution.webp",
-      {
-        difficulty: "Hard",
-        tagColor: "bg-purple-600",
-        dotRange: [1, 85],
-        category: ["Aventure", "Mer"],
-        ageRecommendation: "10-14 ans",
-        popularity: 88,
-      }
-    ),
-  ],
-  extreme: [
-    createPrintableItem(
-      "detailed-mandala",
-      "Mandala Détaillé",
-      "extreme-detailed-mandala-connect-the-dots-puzzle-1-120-numbers.webp",
-      "extreme-detailed-mandala-connect-the-dots-solution.webp",
-      {
-        difficulty: "Extreme",
-        tagColor: "bg-red-600",
-        dotRange: [1, 120],
-        category: ["Art", "Méditation"],
-        ageRecommendation: "12+ ans",
-        popularity: 85,
-      }
-    ),
-    createPrintableItem(
-      "phoenix-rising",
-      "Phénix Renaissant",
-      "extreme-phoenix-rising-connect-the-dots-puzzle-1-150-numbers.webp",
-      "extreme-phoenix-rising-connect-the-dots-solution.webp",
-      {
-        difficulty: "Extreme",
-        tagColor: "bg-red-600",
-        dotRange: [1, 150],
-        category: ["Fantaisie", "Mythologie"],
-        ageRecommendation: "14+ ans",
-        popularity: 92,
-      }
-    ),
-  ],
+  hard: [],
+  extreme: [],
 };
 
 export const getAllPrintables = () => {

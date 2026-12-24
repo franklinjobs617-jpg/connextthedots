@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getAllPrintables as getAllEN, printablesData as dataEN } from "@/lib/printables-data";
 import { getAllPrintables as getAllES, printablesData as dataES } from "@/lib/printables-data-es";
 import PrintableDetailClient from "./PrintableDetailClient";
+import { artworkKind, referenceItem } from "@/lib/reference-art";
 import { getAlternates, getUrl } from "@/lib/metadata";
 
 type Props = {
@@ -74,9 +75,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!item) return {};
 
     const path = `/printables/${slug}/`;
+    const artwork = artworkKind(slug);
+    if (artwork) item = referenceItem(artwork, locale);
 
     return {
-        title: `${item.title} | ${item.difficulty} Dot to Dot Printable (${Array.isArray(item.dotRange) ? item.dotRange.join("-") : item.dotRange} Dots)`,
+        title: artwork
+            ? `${item.title} | ${item.difficulty} (PDF)`
+            : `${item.title} | ${item.difficulty} Dot to Dot Printable (${Array.isArray(item.dotRange) ? item.dotRange.join("-") : item.dotRange} Dots)`,
         description: item.description,
         alternates: getAlternates(locale, path),
         openGraph: {
@@ -117,7 +122,7 @@ export default async function Page({ params }: Props) {
     const difficultyKey =
         Object.keys(data).find((key) => data[key].some((entry) => entry.id === slug)) || "easy";
 
-    const relatedItems = data[difficultyKey].filter((entry) => entry.id !== slug);
+    const relatedItems = data[difficultyKey].filter((entry) => entry.id !== slug && !artworkKind(entry.id));
 
     return <PrintableDetailClient item={item} relatedItems={relatedItems} locale={locale} slug={slug} />;
 }

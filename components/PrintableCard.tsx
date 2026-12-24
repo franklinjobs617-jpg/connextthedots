@@ -1,5 +1,6 @@
 // components/PrintableCard.tsx 
 import Link from 'next/link';
+import { artworkKind } from '@/lib/reference-art';
 import { IMAGE_DEFAULT_WIDTH, IMAGE_DEFAULT_HEIGHT, PrintableItem } from '@/lib/printables-data';
 
 interface PrintableCardProps {
@@ -10,6 +11,22 @@ interface PrintableCardProps {
 }
 
 export default function PrintableCard({ item, priority = false, showPopularity = true, imageFit = "cover" }: PrintableCardProps) {
+    if (artworkKind(item.id)) {
+        return (
+            <Link href={item.detailPage} data-line-art={item.id}
+                className="group flex min-w-0 flex-col gap-4 rounded-xl border border-teal-100 bg-white p-4 hover:shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.imageUrl} width={600} height={600} loading="lazy" alt={item.altText}
+                    className="h-44 w-full rounded-lg bg-slate-50 object-contain" />
+                <div className="min-w-0">
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-blue">{item.title}</h3>
+                    <p className="my-2 text-sm leading-6 text-slate-600">{item.description}</p>
+                    <span className="text-sm font-semibold text-teal-800 underline underline-offset-4">{item.difficulty} · PDF A4 →</span>
+                </div>
+            </Link>
+        );
+    }
+
     // 处理 dotRange 显示逻辑
     const displayDotRange = Array.isArray(item.dotRange)
         ? (item.dotRange[0] === item.dotRange[1] ? item.dotRange[0] : `${item.dotRange[0]}-${item.dotRange[1]}`)

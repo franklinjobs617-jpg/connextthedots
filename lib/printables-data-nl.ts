@@ -1,3 +1,4 @@
+import { referenceItem } from "./reference-art";
 // lib/printables-data-nl.ts
 
 export const CDN_BASE_URL = "https://pub-476193f3c5084ebaabd517e2c8788715.r2.dev/printable/";
@@ -33,7 +34,6 @@ interface CustomDetails {
     solutionAltText?: string;
     popularity?: number;
     detailPage?: string;
-    [key: string]: any;
 }
 
 export function createPrintableItem(
@@ -250,30 +250,10 @@ export const printablesData: Record<string, PrintableItem[]> = {
         ),
     ],
     hard: [
-        createPrintableItem(
-            'mountain-landscape-html-original', 'Berglandschap',
-            '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots.avif',
-            '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots-solution.avif',
-            {
-                difficulty: 'Hard', tagColor: 'bg-orange-600',
-                dotRange: [100, 200], category: ['Natuur', 'Landschappen'], ageRecommendation: '12+ jaar', popularity: 60,
-                description: 'Geavanceerde punt-op-punt-tekening van een berglandschap voor volwassenen. Ontdek een landschapsschittering.',
-                detailPage: '/printables/adults',
-            }
-        ),
+        referenceItem("mountain", "nl"),
     ],
     extreme: [
-        createPrintableItem(
-            'extreme-mandala-html-original', 'Extreem Mandala',
-            '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots.avif',
-            '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots-solution.avif',
-            {
-                difficulty: 'Extreme', tagColor: 'bg-red-700',
-                dotRange: [200, 300], category: ['Abstract', 'Kunst'], ageRecommendation: 'Volwassenen', popularity: 50,
-                description: 'Complex mandala-design met extreme moeilijkheidsgraad voor volwassenen. Een echte intrigerende uitdaging.',
-                detailPage: '/printables/hard',
-            }
-        ),
+        referenceItem("mandala", "nl"),
     ]
 };
 
