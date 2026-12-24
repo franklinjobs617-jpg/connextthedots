@@ -13,6 +13,7 @@ import PrintableCollections from "./PrintableCollections";
 import LocalizedHomeGuide from "./LocalizedHomeGuide";
 import { generatorExamples } from "@/lib/generator-examples";
 import { getGeneratorUi } from "@/lib/generator-ui-copy";
+import { getProcessingCopy } from "@/lib/generator-processing-copy";
 import { Link } from "@/i18n/routing";
 import { useAuth } from "@/lib/auth-context";
 import { getAllPrintables, PrintableItem } from "@/lib/printables-data";
@@ -22,8 +23,10 @@ export default function HomeContent() {
     const { user, login, isLoggingIn } = useAuth();
     const locale = useLocale();
     const generatorUi = getGeneratorUi(locale);
+    const processingCopy = getProcessingCopy(locale);
     const sharePdfRef = React.useRef<(() => File) | null>(null);
-    const [activeTab, setActiveTab] = useState("upload")
+    const [activeTab, setActiveTab] = useState("upload");
+    const [deviceOnly, setDeviceOnly] = useState(false);
     const tHero = useTranslations("hero");
     const tHowToGuide = useTranslations("howToGuide");
     const tCategories = useTranslations("categories");
@@ -258,13 +261,27 @@ export default function HomeContent() {
 
                                         </div>
                                     </div>
-                                    <div className="p-6 min-h-[160px] flex flex-col justify-center">
+                                    <div className="p-4 sm:p-6 min-h-[160px] flex flex-col justify-center">
 
                                         {/* MODE A: UPLOAD */}
                                         <div id="panel-upload" className={`${activeTab === 'upload' ? 'block' : 'hidden'} w-full h-full`}>
-                                            <button
-                                                id="hero-upload-btn"
-                                                className="relative group w-full min-h-[160px] border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-2xl hover:bg-indigo-50 hover:border-brand-blue transition-all duration-300 flex flex-col items-center justify-center gap-4 cursor-pointer p-4 overflow-hidden"
+                                            <label className="mb-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl text-left">
+                                                <input
+                                                    id="generator-device-only" type="checkbox" autoComplete="off"
+                                                    checked={deviceOnly} onChange={event => setDeviceOnly(event.currentTarget.checked)}
+                                                    aria-labelledby="generator-mode-label" aria-describedby="generator-mode-detail"
+                                                    className="mt-0.5 size-5 shrink-0 cursor-pointer accent-indigo-600"
+                                                />
+                                                <span className={`text-sm font-semibold ${deviceOnly ? "text-indigo-700" : "text-slate-800"}`}>
+                                                    <span id="generator-mode-label">{processingCopy.deviceOnly}</span>
+                                                    <span id="generator-mode-detail" className="mt-0.5 block text-xs font-normal leading-4 text-slate-600" aria-live="polite">
+                                                        {deviceOnly ? processingCopy.localDetail : processingCopy.standardDetail}
+                                                    </span>
+                                                </span>
+                                            </label>
+                                            <label
+                                                id="hero-upload-btn" htmlFor="hero-file-input"
+                                                className="relative group w-full scroll-mt-52 focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 min-h-[160px] border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-2xl hover:bg-indigo-50 hover:border-brand-blue transition-all duration-300 flex flex-col items-center justify-center gap-2 sm:gap-4 cursor-pointer p-3 sm:p-4 overflow-hidden"
                                             >
                                                 <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-blue shadow-sm group-hover:scale-110 group-hover:shadow transition-transform duration-300">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 576 512"><path d="M144 480c-79.5 0-144-64.5-144-144 0-63.4 41-117.2 97.9-136.5-1.3-7.7-1.9-15.5-1.9-23.5 0-79.5 64.5-144 144-144 55.4 0 103.5 31.3 127.6 77.1 14.2-8.3 30.8-13.1 48.4-13.1 53 0 96 43 96 96 0 15.7-3.8 30.6-10.5 43.7 44 20.3 74.5 64.7 74.5 116.3 0 70.7-57.3 128-128 128l-304 0zM305 191c-9.4-9.4-24.6-9.4-33.9 0l-72 72c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l31-31 0 102.1c0 13.3 10.7 24 24 24s24-10.7 24-24l0-102.1 31 31c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-72-72z" /></svg>
@@ -272,17 +289,17 @@ export default function HomeContent() {
 
                                                 <div className="text-center flex flex-col items-center gap-2">
                                                     <div className="inline-flex items-center justify-center px-6 py-2.5 text-md font-bold text-white bg-brand-blue rounded-xl shadow-md group-hover:bg-indigo-600 group-hover:shadow-lg transition-all pointer-events-none">
-                                                        {tHero("uploadCta")}
+                                                        {deviceOnly ? processingCopy.chooseImage : tHero("uploadCta")}
                                                     </div>
                                                     <span className="text-slate-400 text-sm font-medium">
                                                         {tHero("uploadHint")}
                                                     </span>
                                                 </div>
 
-                                                <input type="file" id="hero-file-input" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*" aria-label={generatorUi.uploadFile} />
-                                            </button>
+                                                <input type="file" id="hero-file-input" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*" aria-label={deviceOnly ? processingCopy.chooseImage : generatorUi.uploadFile} />
+                                            </label>
 
-                                            <div className="mt-6 text-center lg:text-left w-full border-t border-slate-100 pt-4">
+                                            <div className="mt-4 sm:mt-6 text-center lg:text-left w-full border-t border-slate-100 pt-3 sm:pt-4">
                                                 <p className="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider text-center">
                                                     {tHero("noImageLabel")}
                                                 </p>

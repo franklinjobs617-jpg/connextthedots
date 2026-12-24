@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/routing";
 import { offerAdvent } from "@/components/advent/HomeInvite";
 import { jsPDF } from "jspdf";
 import { layoutGeneratorLabels } from "@/lib/generator-label-layout";
+import { getProcessingCopy } from "@/lib/generator-processing-copy";
 import { getGeneratorUi } from "@/lib/generator-ui-copy";
 
 interface DotGeneratorProps {
@@ -81,18 +82,7 @@ export default function DotGeneratorClient({
 
   useEffect(() => {
     const ui = () => getGeneratorUi(localeRef.current);
-    const recoveryCopy = () => {
-      const copy: Record<string, [string, string]> = {
-        en: ["Try on this device without removing the background", "No clear outline. Tap to add at least two dots, or choose another picture."],
-        de: ["Auf diesem Gerät ohne Hintergrundentfernung versuchen", "Keine klare Kontur. Tippe, um mindestens zwei Punkte zu setzen, oder wähle ein anderes Bild."],
-        es: ["Probar en este dispositivo sin quitar el fondo", "No se distingue el contorno. Toca para añadir al menos dos puntos o elige otra imagen."],
-        fr: ["Essayer sur cet appareil en gardant le fond", "Contour indistinct. Touchez l’image pour ajouter au moins deux points ou choisissez une autre image."],
-        it: ["Prova su questo dispositivo senza rimuovere lo sfondo", "Contorno non chiaro. Tocca per aggiungere almeno due punti o scegli un’altra immagine."],
-        pt: ["Tentar neste dispositivo sem remover o fundo", "Contorno indefinido. Toque para adicionar pelo menos dois pontos ou escolha outra imagem."],
-        nl: ["Op dit apparaat proberen met de achtergrond", "Geen duidelijke omtrek. Tik om minstens twee punten toe te voegen of kies een andere afbeelding."],
-      };
-      return copy[localeRef.current] ?? copy.en;
-    };
+    const processingCopy = () => getProcessingCopy(localeRef.current);
     let localOnly = false;
     let manualOnly = false;
     let manualRecoveryStarted: number | null = null;
@@ -146,17 +136,32 @@ export default function DotGeneratorClient({
     // In-memory counters reset with the editor. No filenames, image data, IDs,
     // referrers, free text or exception messages are added to these events.
     type InputSource = "upload" | "sample";
-    type ProcessingMode = "standard" | "standard_retry" | "local_retry" | "manual_retry" | "manual_recovery";
-    const retryMode = (mode: ProcessingMode): ProcessingMode => mode === "standard" ? "standard_retry" : mode;
+    type InitialMode = "standard" | "local_first";
+    type RetryMode = "standard_retry" | "local_retry" | "manual_retry";
     type ProcessingAttempt = {
       started: number;
-      photoStep?: "request" | "response" | "sketch";
+      photoStep?: "prepare" | "request" | "response" | "sketch";
       failure?: "service" | "timeout" | "network";
       stage: "dependency" | "decode" | "photo" | "detect" | "no_outline" | "manual";
     };
+    type Retry = {
+      mode: RetryMode;
+      kind: "retry" | "recovery";
+      initialMode: InitialMode;
+      initialFailure: string;
+    };
+    type UploadContext = {
+      input_source: InputSource;
+      upload_attempt: number;
+      processing_mode: InitialMode | RetryMode | "manual_recovery";
+      attempt_kind: "initial" | Retry["kind"];
+      initial_mode: InitialMode;
+      initial_failure?: string;
+      photo_request?: "attempted" | "skipped";
+    };
     let uploadNumber = 0;
     let exportNumber = 0;
-    let currentUpload: { input_source: InputSource; upload_attempt: number; processing_mode: ProcessingMode } | null = null;
+    let currentUpload: UploadContext | null = null;
     let pendingUpload: ProcessingAttempt | null = null;
     const elapsedBucket = (started: number) => {
       const ms = performance.now() - started;
@@ -166,10 +171,18 @@ export default function DotGeneratorClient({
       if (!pendingUpload) return;
       const { started, stage, photoStep, failure } = pendingUpload;
       pendingUpload = null;
+      if (currentUpload) {
+        // Attempted means fetch started, not that the service received the file.
+        currentUpload.photo_request = photoStep && photoStep !== "prepare" ? "attempted" : "skipped";
+        if (result === "processing_error" && currentUpload.attempt_kind === "initial") {
+          currentUpload.initial_failure = stage === "photo" ? failure ?? "processing" : stage;
+        }
+      }
       trackEvent(`generator_${result}`, {
         ...currentUpload,
         processing_stage: stage,
-        ...(stage === "photo" && { photo_step: photoStep, photo_failure: failure ?? "processing" }),
+        ...(stage === "photo" && { photo_step: photoStep }),
+        ...(stage === "photo" && result === "processing_error" && { photo_failure: failure ?? "processing" }),
         elapsed_bucket: elapsedBucket(started),
       });
     };
@@ -188,6 +201,7 @@ export default function DotGeneratorClient({
     const tabBg = getEl("tab-bg");
     const panelUpload = getEl("panel-upload");
     const panelAi = getEl("panel-ai");
+    const deviceOnly = getEl("generator-device-only") as HTMLInputElement | null;
     const heroFileInput = getEl("hero-file-input") as HTMLInputElement | null;
     const heroAiInput = getEl("hero-ai-input") as HTMLInputElement | null;
     const heroAiGoBtn = getEl("hero-ai-go-btn") as HTMLButtonElement | null;
@@ -269,6 +283,12 @@ export default function DotGeneratorClient({
     };
 
     const clearWorkflowError = () => getEl("generator-workflow-status")?.remove();
+    const syncOnlineRetry = () => {
+      const online = getEl("generator-online-retry");
+      if (online) online.hidden = Boolean(deviceOnly?.checked);
+    };
+    deviceOnly?.addEventListener("change", syncOnlineRetry);
+
     const showWorkflowError = (message: string, retry: () => void, local?: () => void, manual?: () => void) => {
       clearWorkflowError();
       const panel = document.createElement("div");
@@ -279,16 +299,24 @@ export default function DotGeneratorClient({
       text.textContent = message;
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = ui().retry;
-      button.className = "mt-3 rounded-lg bg-slate-900 px-4 py-2 font-bold text-white";
-      button.addEventListener("click", retry);
+      button.textContent = local ? processingCopy().onlineRetry : ui().retry;
+      button.className = local
+        ? "mt-2 min-h-11 w-full rounded-lg font-semibold text-slate-800 underline underline-offset-4"
+        : "mt-3 min-h-11 rounded-lg bg-slate-900 px-4 py-2 font-bold text-white";
+      button.addEventListener("click", retry, { once: true });
       panel.append(text);
       if (local) {
+        button.id = "generator-online-retry";
+        text.className = "font-bold";
+        const hint = document.createElement("p");
+        hint.className = "mt-1 text-slate-700";
+        hint.textContent = processingCopy().continueHere;
+        panel.append(hint);
         const fallback = document.createElement("button");
         fallback.type = "button";
         fallback.id = "generator-local-retry";
         fallback.className = "mt-3 block min-h-11 w-full rounded-lg bg-blue-700 px-3 py-2 font-bold text-white";
-        fallback.textContent = recoveryCopy()[0];
+        fallback.textContent = processingCopy().localRetry;
         fallback.addEventListener("click", local, { once: true });
         panel.append(fallback);
       }
@@ -301,9 +329,9 @@ export default function DotGeneratorClient({
         fallback.addEventListener("click", manual, { once: true });
         panel.append(fallback);
       }
-      button.classList.add("min-h-11");
       panel.append(button);
       getEl("hero-upload-btn")?.before(panel);
+      syncOnlineRetry();
       panel.tabIndex = -1;
       panel.focus({ preventScroll: true });
       panel.scrollIntoView({ block: "center" });
@@ -399,11 +427,13 @@ export default function DotGeneratorClient({
       photoController = controller;
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
+        attempt.photoStep = "request";
         const res = await fetch(RMBG_API_URL, { method: "POST", body: formData, signal: controller.signal });
         if (!res.ok) {
           attempt.failure = "service";
           throw new Error("Background service unavailable");
         }
+        attempt.photoStep = "response";
         return await res.blob();
       } catch (error) {
         attempt.failure ??= controller.signal.aborted ? "timeout" : "network";
@@ -667,16 +697,25 @@ export default function DotGeneratorClient({
         if (element instanceof HTMLInputElement || element instanceof HTMLButtonElement) element.disabled = !enabled;
       });
     };
-    const handleFile = async (file: File, inputSource: InputSource = "upload", mode: ProcessingMode = "standard") => {
+    const handleFile = async (file: File, inputSource: InputSource = "upload", retry?: Retry) => {
       if (!file || (!file.type.startsWith("image/") && !(file.type === "" && /\.(?:png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(file.name)))) {
         toggleLoader(false);
         return showTip(ui().invalidFile, "error");
       }
 
       resetState();
+      // Snapshot the choice before decoding. A local attempt must stay local
+      // through retries, automatic re-detection and exports of this picture.
+      const initialMode = retry?.initialMode ?? (deviceOnly?.checked ? "local_first" : "standard");
+      const mode = retry?.mode ?? initialMode;
       manualOnly = mode === "manual_retry";
-      localOnly = mode === "local_retry" || manualOnly;
-      currentUpload = { input_source: inputSource, upload_attempt: ++uploadNumber, processing_mode: mode };
+      localOnly = mode === "local_first" || mode === "local_retry" || manualOnly;
+      const context: UploadContext = {
+        input_source: inputSource, upload_attempt: ++uploadNumber, processing_mode: mode,
+        attempt_kind: retry?.kind ?? "initial", initial_mode: initialMode,
+        ...(retry && { initial_failure: retry.initialFailure }),
+      };
+      currentUpload = context;
       const attempt: ProcessingAttempt = { started: performance.now(), stage: "dependency" };
       pendingUpload = attempt;
       trackEvent("user_upload_image", {
@@ -707,7 +746,7 @@ export default function DotGeneratorClient({
           attempt.stage = "photo";
           toggleLoader(true, ui().removingBackground);
           try {
-            attempt.photoStep = "request";
+            attempt.photoStep = "prepare";
             const payload = await photoPayload(file, sourceImage);
             if (requestId !== operationId) return;
             const noBgBlob = await removeBackgroundApi(payload, attempt);
@@ -716,7 +755,6 @@ export default function DotGeneratorClient({
             sourceImage.src = "";
             sourceImage = null;
             toggleLoader(true, ui().refiningSketch);
-            attempt.photoStep = "response";
             const noBgImg = await loadImageEl(noBgBlob);
             try {
               if (requestId !== operationId) return;
@@ -751,17 +789,29 @@ export default function DotGeneratorClient({
         if (requestId !== operationId) return;
         finishUpload("processing_error");
         switchView("landing");
-        const message = attempt.stage === "photo"
-          ? ui().photoFailed
-          : attempt.stage === "dependency"
-          ? ui().dependencyFailed
-          : ui().imageFailed;
+        const copy = processingCopy();
+        const photoFailure = attempt.stage === "photo";
+        const photoMessages = { network: copy.network, timeout: copy.timeout, service: copy.unavailable };
+        const message = photoFailure
+          ? attempt.failure ? photoMessages[attempt.failure] : copy.incomplete
+          : attempt.stage === "dependency" ? ui().dependencyFailed : ui().imageFailed;
+        const resume = (next: RetryMode, kind: Retry["kind"]) => {
+          void handleFile(file, inputSource, {
+            mode: next, kind, initialMode, initialFailure: context.initial_failure ?? attempt.stage,
+          });
+        };
+        const retrySame = () => {
+          if (mode === "manual_retry") return resume("manual_retry", "retry");
+          if (mode === "local_first" || mode === "local_retry") return resume("local_retry", "retry");
+          // The setting can change while an error panel is open.
+          if (deviceOnly?.checked) return resume("local_retry", "recovery");
+          resume("standard_retry", "retry");
+        };
         showWorkflowError(
-          message,
-          () => { void handleFile(file, inputSource, retryMode(mode)); },
-          attempt.stage === "photo" ? () => { void handleFile(file, inputSource, "local_retry"); } : undefined,
-          mode !== "manual_retry" && (attempt.stage === "dependency" || attempt.stage === "photo" || attempt.stage === "detect")
-            ? () => { void handleFile(file, inputSource, "manual_retry"); }
+          message, retrySame,
+          photoFailure ? () => resume("local_retry", "recovery") : undefined,
+          mode !== "manual_retry" && (attempt.stage === "dependency" || photoFailure || attempt.stage === "detect")
+            ? () => resume("manual_retry", "recovery")
             : undefined
         );
       } finally {
@@ -1153,7 +1203,7 @@ export default function DotGeneratorClient({
         notice.id = "generator-editor-note";
         notice.className = "px-4 py-3 text-sm bg-amber-50 text-amber-950 relative z-10";
         notice.setAttribute("role", "status");
-        notice.textContent = manualOnly ? ui().manualInstructions : recoveryCopy()[1];
+        notice.textContent = manualOnly ? ui().manualInstructions : processingCopy().noOutline;
         drawCanvas.parentElement?.before(notice);
       }
       if (dotCountDisplay) {
@@ -1190,6 +1240,7 @@ export default function DotGeneratorClient({
             finishUpload("preview_ready");
           } else if (manualRecoveryStarted !== null) {
             currentUpload.processing_mode = "manual_recovery";
+            currentUpload.attempt_kind = "recovery";
             trackEvent("generator_preview_ready", {
               ...currentUpload, processing_stage: "manual",
               elapsed_bucket: elapsedBucket(manualRecoveryStarted),
@@ -1656,6 +1707,8 @@ export default function DotGeneratorClient({
     };
 
     const saveToGallery = async () => {
+      if (localOnly) return;
+      const saveId = operationId;
       if (!state.originalImage || !drawCanvas)
         return showTip("Please create a puzzle first!", "error");
       if (!userRef.current)
@@ -1685,10 +1738,12 @@ export default function DotGeneratorClient({
           canvas.toBlob((blob) => resolve(blob!), "image/jpeg");
         });
 
+        if (saveId !== operationId) return;
         const puzzleBlob = await new Promise<Blob>((resolve) => {
           drawCanvas.toBlob((blob) => resolve(blob!), "image/png");
         });
 
+        if (saveId !== operationId) return;
         formData.append("originalImage", originalBlob, "original.jpg");
         formData.append("puzzleImage", puzzleBlob, "puzzle.png");
 
@@ -1706,12 +1761,13 @@ export default function DotGeneratorClient({
       } catch (error) {
         showTip("Failed to save", "error");
       } finally {
-        toggleLoader(false);
+        if (saveId === operationId) toggleLoader(false);
       }
     };
 
     const autoSavePuzzle = async () => {
-      if (!state.originalImage || !drawCanvas) return;
+      if (localOnly || !state.originalImage || !drawCanvas) return;
+      const saveId = operationId;
 
       try {
         const formData = new FormData();
@@ -1732,10 +1788,12 @@ export default function DotGeneratorClient({
           canvas.toBlob((blob) => resolve(blob!), "image/jpeg");
         });
 
+        if (saveId !== operationId) return;
         const puzzleBlob = await new Promise<Blob>((resolve) => {
           drawCanvas.toBlob((blob) => resolve(blob!), "image/png");
         });
 
+        if (saveId !== operationId) return;
         formData.append("originalImage", originalBlob, "original.jpg");
         formData.append("puzzleImage", puzzleBlob, "puzzle.png");
 
@@ -2199,6 +2257,7 @@ export default function DotGeneratorClient({
     init();
     return () => {
       buildShareFile.current = null;
+      deviceOnly?.removeEventListener("change", syncOnlineRetry);
       operationId++;
       photoController?.abort();
       clearTimeout(detectionTimer);

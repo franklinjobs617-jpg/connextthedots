@@ -314,9 +314,10 @@ export default function FeedbackWidget() {
 
   if (isFeedbackPage) return null;
 
-  // Keep feedback in flow on narrow screens with worksheet download controls.
+  // Keep feedback below the generator, recovery actions and worksheet controls on mobile.
   const inlineOnMobile =
-    /^\/(?:en\/)?(?:dot-to-dot-printable|connect-the-dots-for-adults|connect-the-dots-1-to-100|printable-connect-the-dots|alphabet-dot-to-dot)\/?$/.test(pathname)
+    /^\/(?:(?:en|es|de|fr|it|pt|nl)\/?)?$/.test(pathname)
+    || /^\/(?:en\/)?(?:dot-to-dot-printable|connect-the-dots-for-adults|connect-the-dots-1-to-100|printable-connect-the-dots|alphabet-dot-to-dot)\/?$/.test(pathname)
     || /^\/fr\/printable-connect-the-dots\/?$/.test(pathname)
     || /^\/de\/connect-the-dots-1-to-500\/?$/.test(pathname);
   // The owl worksheets have controls in both columns. Float only when the
