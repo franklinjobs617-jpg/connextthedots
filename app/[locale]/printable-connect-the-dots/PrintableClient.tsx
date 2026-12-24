@@ -4,6 +4,9 @@ import ResourceShare from "@/components/ResourceShare";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Download, Filter, Sparkles, Star } from "lucide-react";
+import NumberedPickCard from "@/components/NumberedPickCard";
+import type { NumberedPick } from "@/lib/numbered-picks";
+import { artworkCopy } from "@/lib/reference-art";
 import PrintableCard from "@/components/PrintableCard";
 import PrintableCollections from "@/components/PrintableCollections";
 import OriginalWorksheetCards from "@/components/OriginalWorksheetCards";
@@ -19,6 +22,8 @@ type Props = {
     locale: string;
     data: Record<string, PrintableItem[]>;
     allItems: PrintableItem[];
+    references: PrintableItem[];
+    picks: NumberedPick[];
 };
 
 // ─── i18n copy ────────────────────────────────────────────────────────────────
@@ -165,7 +170,7 @@ const copy: Record<string, LocaleCopy> = {
         breadcrumbCurrent: "Fiches gratuites",
         h1: "Points à Relier à Imprimer – Fiches Gratuites PDF",
         subtitle:
-            "Plus de 50 fiches de points à relier gratuites par difficulté, thème et âge. Téléchargez en PDF — ou créez votre propre puzzle depuis une photo.",
+            "Choisissez une fiche de points à relier par niveau ou par thème. Téléchargez en PDF — ou créez votre propre puzzle depuis une photo.",
         ctaBrowse: "Voir les fiches ↓",
         ctaMake: "Créer le mien →",
         filterTitle: "Filtrer par difficulté",
@@ -187,7 +192,7 @@ const copy: Record<string, LocaleCopy> = {
             },
             {
                 q: "Ces fiches sont-elles vraiment gratuites ?",
-                a: "Oui — chaque fiche de cette collection est gratuite à télécharger et à imprimer, sans filigrane. Cliquez sur un puzzle, ouvrez la version pleine taille et imprimez avec les paramètres standard Letter ou A4.",
+                a: "Oui. Pour les cinq fiches de 100 à 207 points en français, utilisez les boutons PDF de la fiche et du corrigé ou ouvrez l’aperçu pour choisir le format A4 ou Lettre US.",
             },
             {
                 q: "Pour quel âge ces fiches sont-elles adaptées ?",
@@ -402,7 +407,7 @@ function getCopy(locale: string) {
 }
 
 // ─── Schema ────────────────────────────────────────────────────────────────────
-function buildJsonLd(locale: string, items: PrintableItem[]) {
+function buildJsonLd(locale: string, items: Pick<PrintableItem, "detailPage" | "title">[]) {
     const base = `https://connectthedotsprintable.online${locale === "en" ? "" : `/${locale}`}`;
     const c = getCopy(locale);
     return {
@@ -448,25 +453,25 @@ const FILTERS = [
 ] as const;
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function PrintableClient({ locale, data, allItems }: Props) {
+export default function PrintableClient({ locale, data, allItems, picks, references }: Props) {
     const c = getCopy(locale);
     const { user, login, isLoggingIn } = useAuth();
     const credits = user ? parseInt(user.credits || "0", 10) : 0;
 
     const [activeFilter, setActiveFilter] = useState<string>("all");
 
-    // Collection-only integration: shared catalogs and other locales stay unchanged.
     const collectionItems = useMemo(() =>
-        locale === "en" ? [...allItems, mountain120] : allItems,
-    [locale, allItems]);
+        [...allItems, ...picks, ...(locale === "en" ? [mountain120] : [])],
+    [locale, allItems, picks]);
 
     const displayedItems = useMemo(() => {
         if (activeFilter === "all") return collectionItems;
-        // The English 100+ browsing bucket includes an unrated 120-point sheet.
-        // Keep the existing Extreme records in their original order and rating.
-        if (locale === "en" && activeFilter === "extreme") return [...(data.extreme ?? []), mountain120];
+        if (activeFilter === "hard") return [...data.hard, ...picks.filter(sheet => sheet.count <= 100)];
+        if (activeFilter === "extreme") {
+            return [...data.extreme, ...picks.filter(sheet => sheet.count > 100), ...(locale === "en" ? [mountain120] : [])];
+        }
         return data[activeFilter] ?? [];
-    }, [activeFilter, data, collectionItems, locale]);
+    }, [activeFilter, data, collectionItems, locale, picks]);
 
     const homeHref = locale === "en" ? "/" : `/${locale}/`;
     const jsonLd = buildJsonLd(locale, collectionItems);
@@ -569,6 +574,7 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                                             return (
                                                 <button
                                                     key={f.id}
+                                                    aria-pressed={active}
                                                     onClick={() => setActiveFilter(f.id)}
                                                     className={`w-full rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-all flex items-center justify-between ${
                                                         active
@@ -578,7 +584,7 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                                                 >
                                                     <span>{label}</span>
                                                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
-                                                        {locale === "en" && f.id === "all" ? collectionItems.length : f.dotBadge}
+                                                        {f.id === "all" ? collectionItems.length : f.dotBadge}
                                                     </span>
                                                 </button>
                                             );
@@ -600,7 +606,9 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
-                                    {displayedItems.map((item, idx) => (
+                                    {displayedItems.map((item, idx) => "preview" in item ? (
+                                        <NumberedPickCard key={item.id} sheet={item} locale={locale} />
+                                    ) : (
                                         <PrintableCard
                                             key={item.id}
                                             item={item}
@@ -614,6 +622,15 @@ export default function PrintableClient({ locale, data, allItems }: Props) {
                         </div>
                     </div>
                 </section>
+
+                {activeFilter === "all" && references.length > 0 && (
+                    <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" aria-labelledby="reference-art">
+                        <h2 id="reference-art" className="mb-4 text-xl font-bold">{artworkCopy(locale).label}</h2>
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            {references.map(item => <PrintableCard key={item.id} item={item} />)}
+                        </div>
+                    </section>
+                )}
 
                 {/* ── Generator CTA ── */}
                 <section id="generator" className="py-12 md:py-16 bg-white border-t border-slate-100">

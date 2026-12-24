@@ -3,6 +3,7 @@ import ConnectDotsAdultsClient from "./ConnectDotsAdultsClient";
 import { FrenchAdultDownloads, FrenchAdultQuickDownloads } from "@/components/FrenchAdultDownloads";
 import ItalianAdultWorksheets from "@/components/ItalianAdultWorksheets";
 import SpanishAdultWorksheets from "@/components/SpanishAdultWorksheets";
+import { artworkKind } from "@/lib/reference-art";
 import { getAllPrintables } from "@/lib/printables-data";
 import { getAlternates, getUrl } from "@/lib/metadata";
 
@@ -53,9 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
     const { locale } = await params;
     const allItems = getAllPrintables();
-    const featuredItems = allItems.filter(
-        (item) => item.difficulty === "Hard" || item.difficulty === "Extreme"
-    );
+    const featuredItems = allItems.filter((item) => artworkKind(item.id));
     if (locale === "it") return <ItalianAdultWorksheets featuredItems={featuredItems} />;
     if (locale === "es") return <SpanishAdultWorksheets featuredItems={featuredItems} />;
     if (locale === "fr") return <ConnectDotsAdultsClient locale={locale} featuredItems={featuredItems}

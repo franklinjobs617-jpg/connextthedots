@@ -1,3 +1,4 @@
+import { referenceItem } from "./reference-art";
 // lib/printables-data-pt.ts
 
 export const CDN_BASE_URL =
@@ -34,7 +35,6 @@ interface CustomDetails {
   solutionAltText?: string;
   popularity?: number;
   detailPage?: string;
-  [key: string]: any;
 }
 
 export function createPrintableItem(
@@ -372,42 +372,10 @@ export const printablesData: Record<string, PrintableItem[]> = {
     ),
   ],
   hard: [
-    createPrintableItem(
-      "mountain-landscape-html-original",
-      "Paisagem de Montanha",
-      "6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots.avif",
-      "6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots-solution.avif",
-      {
-        difficulty: "Hard",
-        tagColor: "bg-orange-600",
-        dotRange: [100, 200],
-        category: ["Natureza", "Paisagens"],
-        ageRecommendation: "12+ anos",
-        popularity: 60,
-        description:
-          "Folha avançada de unir pontos de uma paisagem de montanha para adultos. Descubra uma vista pitoresca.",
-        detailPage: "/printables/adults",
-      },
-    ),
+    referenceItem("mountain", "pt"),
   ],
   extreme: [
-    createPrintableItem(
-      "extreme-mandala-html-original",
-      "Mandala Extremo",
-      "7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots.avif",
-      "7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots-solution.avif",
-      {
-        difficulty: "Extreme",
-        tagColor: "bg-red-700",
-        dotRange: [200, 300],
-        category: ["Abstrato", "Arte"],
-        ageRecommendation: "Adultos",
-        popularity: 50,
-        description:
-          "Design de mandala complexo de dificuldade extrema para adultos. Um verdadeiro desafio intrincado.",
-        detailPage: "/printables/hard",
-      },
-    ),
+    referenceItem("mandala", "pt"),
   ],
 };
 

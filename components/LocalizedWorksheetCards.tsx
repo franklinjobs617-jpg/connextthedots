@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import HundredDotPack from "@/components/HundredDotPack";
+import { frenchHundredSheets } from "@/lib/french-hundred";
 import worksheets from "@/public/localized-printables/manifest.json";
 import { localizedCopy, localizedLocale } from "@/lib/localized-copy";
 import italianOwlTask from "@/public/localized-printables/it/tufted-owl-study-207/v1/task-contract.json";
@@ -30,7 +31,7 @@ export function WorksheetCard({ sheet, language, initialPaper = "A4", separatePr
   const active = sheet.exports.find(item => item.paper === paper && item.kind === kind)!;
   const puzzle = sheet.exports.find(item => item.paper === paper && item.kind === "Puzzle")!;
   const answer = sheet.exports.find(item => item.paper === paper && item.kind === "Solution")!;
-  return <article id={sheet.id} data-localized-sheet={sheet.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  return <article id={sheet.id} data-localized-sheet={sheet.id} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
     <h3 className="text-2xl font-bold">{sheet.title}</h3>
     <p className="mt-2 font-semibold">1–{sheet.count} · {sheet.count} {copy.points}{sheet.segments.length > 0 && <> · {sheet.segments.length} {copy.segments} ({sheet.segments.filter(s => s.closed).length} {copy.closed}, {sheet.segments.filter(s => !s.closed).length} {copy.open})</>}</p>
     <p className="mt-3 text-sm leading-6 text-slate-600">{instructions ?? (italianSegmented ? `${italianOwlTask.copy.range} ${italianOwlTask.copy.close}` : language === "it" && sheet.count === 20 ? "Collega i numeri da 1 a 20, poi unisci 20 a 1. I dettagli interni sono già disegnati." : copy.rule)}</p>
@@ -53,22 +54,6 @@ export function WorksheetCard({ sheet, language, initialPaper = "A4", separatePr
     {sheet.segments.length > 0 && <details className="mt-5"><summary className="cursor-pointer font-semibold">{copy.table}</summary><table className={`mt-3 w-full text-left text-sm${italianSegmented || segmentLabels ? " table-fixed break-words" : ""}`}><thead><tr><th scope="col">{copy.range}</th><th scope="col">{copy.part}</th><th scope="col">{copy.action}</th></tr></thead><tbody>{sheet.segments.map(segment => <tr key={segment.start} className="border-t"><td className="py-2">{segment.start}–{segment.end}</td><td>{segmentLabels?.[segment.name] ?? (italianSegmented ? italianOwlTask.segments.find(part => part.start === segment.start && part.end === segment.end && part.closed === segment.closed)?.itName : frenchParts[segment.name])}</td><td>{segment.closed ? "C" : "O"}</td></tr>)}</tbody></table></details>}
   </article>;
 }
-
-const frenchHundredSheets: Worksheet[] = [
-  ["elephant", "Éléphant"],
-  ["montgolfiere", "Montgolfière"],
-  ["hippocampe", "Hippocampe"],
-].map(([slug, title]) => ({
-  id: `fr-${slug}-100`,
-  title,
-  count: 100,
-  segments: [],
-  exports: ["A4", "Letter"].flatMap(paper => ["Puzzle", "Solution"].map(kind => {
-    const size = paper === "A4" ? "a4" : "lettre-us";
-    const base = `/exact-hundred/v1/fr/${slug}-100-${size}-${kind === "Puzzle" ? "fiche" : "corrige"}`;
-    return { paper, kind, pdf: `${base}.pdf`, preview: `${base}.png` };
-  })),
-}));
 
 function FrenchHundredDownloads() {
   return <div lang="fr" className="mx-auto max-w-6xl px-4 sm:px-6">

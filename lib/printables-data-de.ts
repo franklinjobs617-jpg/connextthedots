@@ -1,3 +1,4 @@
+import { referenceItem } from "./reference-art";
 // lib/printables-data-de.ts
 
 export const CDN_BASE_URL =
@@ -34,7 +35,6 @@ interface CustomDetails {
   solutionAltText?: string;
   popularity?: number;
   detailPage?: string;
-  [key: string]: any;
 }
 
 export function createPrintableItem(
@@ -366,42 +366,10 @@ export const printablesData: Record<string, PrintableItem[]> = {
     ),
   ],
   hard: [
-    createPrintableItem(
-      "mountain-landscape-html-original",
-      "Berglandschaft",
-      "6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots.avif",
-      "6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots-solution.avif",
-      {
-        difficulty: "Hard",
-        tagColor: "bg-orange-600",
-        dotRange: [100, 200],
-        category: ["Natur", "Landschaften"],
-        ageRecommendation: "12+ Jahre",
-        popularity: 60,
-        description:
-          "Fortgeschrittene Punkt-zu-Punkt-Malvorlage einer Berglandschaft für Erwachsene. Entdecke eine malerische Aussicht.",
-        detailPage: "/printables/adults",
-      }
-    ),
+    referenceItem("mountain", "de"),
   ],
   extreme: [
-    createPrintableItem(
-      "extreme-mandala-html-original",
-      "Extremes Mandala",
-      "7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots.avif",
-      "7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots-solution.avif",
-      {
-        difficulty: "Extreme",
-        tagColor: "bg-red-700",
-        dotRange: [200, 300],
-        category: ["Abstrakt", "Kunst"],
-        ageRecommendation: "Erwachsene",
-        popularity: 50,
-        description:
-          "Komplexes Mandala-Design mit extremer Schwierigkeit für Erwachsene. Eine echte intrikate Herausforderung.",
-        detailPage: "/printables/hard",
-      }
-    ),
+    referenceItem("mandala", "de"),
   ],
 };
 

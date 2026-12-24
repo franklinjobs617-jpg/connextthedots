@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import DotToDotPrintableClient from "./DotToDotPrintableClient";
 import DotDiscoverySection from "./DotDiscoverySection";
+import { numberedPicks } from "@/lib/numbered-picks";
 import { getAllPrintables } from "@/lib/printables-data";
 import { getAlternates, getUrl } from "@/lib/metadata";
 
@@ -36,5 +37,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
     const { locale } = await params;
     const allItems = getAllPrintables();
-    return <DotToDotPrintableClient locale={locale} allItems={allItems} discovery={locale === "en" ? <DotDiscoverySection /> : undefined} />;
+    return <DotToDotPrintableClient locale={locale} allItems={allItems} picks={numberedPicks("en")} discovery={locale === "en" ? <DotDiscoverySection /> : undefined} />;
 }

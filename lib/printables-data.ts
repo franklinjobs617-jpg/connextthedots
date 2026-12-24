@@ -1,3 +1,4 @@
+import { referenceItem } from "./reference-art";
 
 // lib/printables-data.ts
 import generatedStandalonePrintablesJson from "./generated-standalone-printables.json";
@@ -51,7 +52,7 @@ export function createPrintableItem(
     title: string,
     puzzleFilename: string,
     solutionFilename: string,
-    customDetails: any = {},
+    customDetails: Partial<PrintableItem> = {},
     coloredFilename?: string
 ): PrintableItem {
     // 关键修复：统一使用文件名（不带扩展名）作为 ID，以匹配 URL 访问
@@ -60,10 +61,6 @@ export function createPrintableItem(
 
     const difficulty = customDetails.difficulty || 'Easy';
     const dotRange = customDetails.dotRange || [1, 50];
-    const dotRangeString = Array.isArray(dotRange) ?
-        (dotRange[0] === dotRange[1] ? dotRange[0] : `${dotRange[0]}-${dotRange[1]}`) :
-        dotRange;
-
     const categories = customDetails.category || ['General'];
 
     return {
@@ -114,11 +111,11 @@ export const printablesData: Record<string, PrintableItem[]> = {
     ],
     hard: [
         ...(generatedByDifficulty.Hard || []),
-        createPrintableItem('mountain-landscape-html-original', 'Mountain Landscape', '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots.avif', '6-Advanced-Mountain-Landscape-Connect-the-Dots-Design-for-Adults-Over-100-dots-solution.avif', { difficulty: 'Hard', tagColor: 'bg-orange-600', dotRange: [100, 200], category: ['Nature', 'Scenery'], ageRecommendation: '12+ Years', popularity: 60 }),
+        referenceItem("mountain", "en"),
     ],
     extreme: [
         ...(generatedByDifficulty.Extreme || []),
-        createPrintableItem('extreme-mandala-html-original', 'Extreme Mandala', '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots.avif', '7-Extreme-Difficulty-Mandala-Connect-the-Dots-Design-for-Adults-Over-200-dots-solution.avif', { difficulty: 'Extreme', tagColor: 'bg-red-700', dotRange: [200, 300], category: ['Abstract', 'Art'], ageRecommendation: 'Adults', popularity: 50 }),
+        referenceItem("mandala", "en"),
     ]
 };
 
