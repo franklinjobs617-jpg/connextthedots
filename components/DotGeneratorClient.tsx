@@ -696,6 +696,14 @@ export default function DotGeneratorClient({
       [dotCountSlider, pointsMinusBtn, pointsPlusBtn, ...presetButtons].forEach(element => {
         if (element instanceof HTMLInputElement || element instanceof HTMLButtonElement) element.disabled = !enabled;
       });
+
+      // Manual recovery has no processed hint. Offering it would draw the full source image.
+      hintRadios.forEach(radio => {
+        if (!(radio instanceof HTMLInputElement) || radio.value !== "internal") return;
+        radio.disabled = !enabled;
+        const label = radio.closest("label");
+        if (label) label.style.display = enabled ? "" : "none";
+      });
     };
     const handleFile = async (file: File, inputSource: InputSource = "upload", retry?: Retry) => {
       if (!file || (!file.type.startsWith("image/") && !(file.type === "" && /\.(?:png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(file.name)))) {
