@@ -208,6 +208,8 @@ export default function DotToDotPrintableClient({ locale, allItems, picks, disco
     const filteredPicks = picks.filter(sheet => activeFilter === "all" ||
         (activeFilter === "hard" && sheet.count <= 100) || (activeFilter === "extreme" && sheet.count > 100));
     const isL1 = locale === "en";
+    const isFrench = locale === "fr";
+    const uploadHref = isFrench ? "/fr/#hero-upload-btn" : "/#hero-upload-btn";
     const { whyItems, difficultyGuide, howToSteps, faqItems, relatedLinks } = getPageContent(locale);
     const jsonLd = buildJsonLd([...allItems, ...picks], locale);
 
@@ -247,7 +249,7 @@ export default function DotToDotPrintableClient({ locale, allItems, picks, disco
                                 Easy 10-dot sheets for toddlers through extreme 200-dot challenges for adults.</>}
                             </p>
                             <p className="text-sm text-slate-400 mb-8 max-w-2xl">
-                                {isL1 ? "Static downloads are free and do not need an account. To make a worksheet from your own image, use the homepage upload flow." : "Want something unique? The custom generator below turns any photo into a numbered dot-to-dot puzzle in seconds."}
+                                {isL1 ? "Static downloads are free and do not need an account. To make a worksheet from your own image, use the homepage upload flow." : isFrench ? "Créez une fiche à partir de votre image sur la page d’accueil, sans compte." : "Want something unique? The custom generator below turns any photo into a numbered dot-to-dot puzzle in seconds."}
                             </p>
                             <div className="flex flex-wrap gap-3">
                                 <button
@@ -257,9 +259,10 @@ export default function DotToDotPrintableClient({ locale, allItems, picks, disco
                                     <Download size={16} aria-hidden="true" />
                                     Browse Free PDFs ↓
                                 </button>
-                                {isL1 ? (
-                                    <Link href="/#hero-upload-btn" className="inline-flex items-center gap-2 px-6 py-3 border border-slate-600 text-white font-semibold rounded-full hover:bg-slate-800 transition-colors">
-                                        <Sparkles size={16} aria-hidden="true" />Make Your Own →
+                                {isL1 || isFrench ? (
+                                    <Link href={uploadHref} className="inline-flex items-center gap-2 px-6 py-3 border border-slate-600 text-white font-semibold rounded-full hover:bg-slate-800 transition-colors">
+                                        <Sparkles size={16} aria-hidden="true" />
+                                        {isFrench ? "Créer ma fiche →" : "Make Your Own →"}
                                     </Link>
                                 ) : <button
                                     onClick={() => document.getElementById("custom-generator")?.scrollIntoView({ behavior: "smooth" })}
@@ -421,16 +424,20 @@ export default function DotToDotPrintableClient({ locale, allItems, picks, disco
                     <div className="container max-w-6xl mx-auto px-4 sm:px-6">
                         <div className="text-center mb-8">
                             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-                                Make your own dot to dot from any photo
+                                {isFrench ? "Créer une fiche de points à relier à partir d’une image" : "Make your own dot to dot from any photo"}
                             </h2>
                             <p className="text-slate-500 max-w-xl mx-auto text-sm sm:text-base">
-                                {isL1 ? "Upload your own image on the homepage and review the generated dots before printing. A clear, simple outline is a useful starting point; results vary by image." : "Upload any image — a pet, portrait, or simple drawing — and our tool converts it into a numbered dot-to-dot puzzle. Adjust the dot count and download as PDF, free."}
+                                {isL1 ? "Upload your own image on the homepage and review the generated dots before printing. A clear, simple outline is a useful starting point; results vary by image." : isFrench ? "Choisissez un dessin au contour net. Pour garder la photo sur votre appareil, cochez « Traiter uniquement sur cet appareil » avant de choisir le fichier." : "Upload any image — a pet, portrait, or simple drawing — and our tool converts it into a numbered dot-to-dot puzzle. Adjust the dot count and download as PDF, free."}
                             </p>
                         </div>
 
-                        {isL1 && <div className="text-center mb-6">
-                            <Link href="/#hero-upload-btn" className="inline-flex px-5 py-3 rounded-full bg-brand-blue text-white font-semibold">Make a puzzle from your own image</Link>
-                            <p className="text-sm text-slate-500 mt-3">Basic image upload does not require sign-in. AI image generation requires sign-in and available credits.</p>
+                        {(isL1 || isFrench) && <div className="text-center mb-6">
+                            <Link href={uploadHref} className="inline-flex px-5 py-3 rounded-full bg-brand-blue text-white font-semibold">
+                                {isFrench ? "Ouvrir le générateur" : "Make a puzzle from your own image"}
+                            </Link>
+                            <p className="text-sm text-slate-500 mt-3">
+                                {isFrench ? "Importez votre image sans compte. La création d’images par IA nécessite une connexion et des crédits." : "Basic image upload does not require sign-in. AI image generation requires sign-in and available credits."}
+                            </p>
                         </div>}
                         <div className="flex justify-center mb-6">
                             {!user ? (
@@ -439,7 +446,7 @@ export default function DotToDotPrintableClient({ locale, allItems, picks, disco
                                     disabled={isLoggingIn}
                                     className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-brand-blue border border-brand-blue rounded-full hover:bg-indigo-50 transition-colors"
                                 >
-                                    {isLoggingIn ? "Signing in…" : isL1 ? "AI generation: sign in with Google" : "Sign in with Google to get free credits"}
+                                    {isLoggingIn ? "Signing in…" : isL1 ? "AI generation: sign in with Google" : isFrench ? "Se connecter avec Google pour l’IA" : "Sign in with Google to get free credits"}
                                 </button>
                             ) : (
                                 <span className={`text-sm font-medium px-4 py-1.5 rounded-full border ${credits > 0 ? "text-slate-600 border-slate-200 bg-slate-50" : "text-red-500 border-red-200 bg-red-50"}`}>
