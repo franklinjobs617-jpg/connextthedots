@@ -696,6 +696,14 @@ export default function DotGeneratorClient({
       [dotCountSlider, pointsMinusBtn, pointsPlusBtn, ...presetButtons].forEach(element => {
         if (element instanceof HTMLInputElement || element instanceof HTMLButtonElement) element.disabled = !enabled;
       });
+
+      // Manual recovery has no processed hint. Keep trace and no hint available.
+      hintRadios.forEach(radio => {
+        if (!(radio instanceof HTMLInputElement) || radio.value !== "internal") return;
+        radio.disabled = !enabled;
+        const label = radio.closest("label");
+        if (label) label.style.display = enabled ? "" : "none";
+      });
     };
     const handleFile = async (file: File, inputSource: InputSource = "upload", retry?: Retry) => {
       if (!file || (!file.type.startsWith("image/") && !(file.type === "" && /\.(?:png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(file.name)))) {
@@ -1103,13 +1111,10 @@ export default function DotGeneratorClient({
             drawCanvas.height
           );
         } else if (state.config.hint === "internal") {
-          ctx.drawImage(
-            state.internalHintImage || state.originalImage,
-            0,
-            0,
-            drawCanvas.width,
-            drawCanvas.height
-          );
+          // Keep dots and labels on white if hint processing fails, including on export.
+          if (state.internalHintImage) {
+            ctx.drawImage(state.internalHintImage, 0, 0, drawCanvas.width, drawCanvas.height);
+          }
         } else {
           ctx.drawImage(
             state.originalImage,
